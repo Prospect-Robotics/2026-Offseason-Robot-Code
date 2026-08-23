@@ -4,7 +4,7 @@ import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Mass;
-import frc.robot.util.GearRatio;
+import com.team2813.util.GearRatio;
 
 /**
  * A class used to store the most frequent variables/constants used in an elevator subsystem.
