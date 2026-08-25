@@ -21,6 +21,11 @@ public class ElevatorConstants {
     protected Distance maxElevatorHeight;
 
     /**
+     * The minimum height the elevator can achieve.
+     */
+    protected Distance minElevatorHeight;
+
+    /**
      * The radius of the drum/pully that drives the elevator.
      */
     protected Distance pulleyRadius;
@@ -56,6 +61,7 @@ public class ElevatorConstants {
      * @param maxElevatorAccelerationMP The maximum allowed angular acceleration of the motor.
      */
     public ElevatorConstants(Distance maxElevatorHeight,
+                             Distance minElevatorHeight,
                              Distance pulleyRadius,
                              GearRatio motorToElevatorGearing,
                              Mass carriageWeight,
@@ -71,42 +77,49 @@ public class ElevatorConstants {
 
     // Getters
     /**
-     * The maximum height the elevator can achieve.
+     * @return The maximum height the elevator can achieve.
      */
     public Distance getMaxElevatorHeight() {
         return maxElevatorHeight;
     }
 
     /**
-     * The radius of the drum/pully that drives the elevator.
+     * @return The maximum height the elevator can achieve.
+     */
+    public Distance getMinElevatorHeight() {
+        return minElevatorHeight;
+    }
+
+    /**
+     * @return The radius of the drum/pully that drives the elevator.
      */
     public Distance getPulleyRadius() {
         return pulleyRadius;
     }
 
     /**
-     * The gear ratio of the gear that drives the pully to the gear driven by the motor.
+     * @return The gear ratio of the gear that drives the pully to the gear driven by the motor.
      */
     public GearRatio getMotorToElevatorGearing() {
         return motorToElevatorGearing;
     }
 
     /**
-     * The weight of the elevator's carriage, can be measured from the CAD or empirically.
+     * @return The weight of the elevator's carriage, can be measured from the CAD or empirically.
      */
     public Mass getCarriageWeight() {
         return carriageWeight;
     }
 
     /**
-     * The maximum allowed angular velocity of the motor.
+     * @return The maximum allowed angular velocity of the motor.
      */
     public AngularVelocity getMaxElevatorVelocityMP() {
         return maxElevatorVelocityMP;
     }
 
     /**
-     * The maximum allowed angular acceleration of the motor.
+     * @return The maximum allowed angular acceleration of the motor.
      */
     public AngularAcceleration getMaxElevatorAccelerationMP() {
         return maxElevatorAccelerationMP;
