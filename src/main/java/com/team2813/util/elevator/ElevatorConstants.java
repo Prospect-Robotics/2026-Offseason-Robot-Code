@@ -53,6 +53,7 @@ public class ElevatorConstants {
       AngularVelocity maxElevatorVelocityMP,
       AngularAcceleration maxElevatorAccelerationMP) {
     this.maxElevatorHeight = maxElevatorHeight;
+    this.minElevatorHeight = minElevatorHeight;
     this.pulleyRadius = pulleyRadius;
     this.motorToElevatorGearing = motorToElevatorGearing;
     this.carriageWeight = carriageWeight;
