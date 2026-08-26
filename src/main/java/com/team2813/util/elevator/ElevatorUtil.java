@@ -19,7 +19,7 @@ public class ElevatorUtil {
    *     vertical elevator).
    * @return The constructed elevator sim object which will start at the minimum height constant.
    */
-  public static ElevatorSim generateVerticalElevatorSimFromElevatorConstants(
+  public static ElevatorSim generateElevatorSimFromElevatorConstants(
       ElevatorConstants elevatorConstants, DCMotor elevatorMotorsGearBox, boolean simulateGravity) {
     return new ElevatorSim(
         elevatorMotorsGearBox,
