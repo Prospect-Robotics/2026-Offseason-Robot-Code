@@ -1,0 +1,124 @@
+package com.team2813.util.elevator;
+
+import static edu.wpi.first.units.Units.*;
+
+import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.networktables.BooleanPublisher;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import java.util.function.Supplier;
+
+/**
+ * Abstract class that allows reuse of code that exists across all elevators. It defines a generic
+ * elevator subsystem with at least one motor (extending subsystem can
+ *
+ * @param <T> The type of the angle supplier used to specify setpoints for controlling the motor.
+ */
+public abstract class GenericElevator<T extends Supplier<Angle>> extends SubsystemBase {
+
+  protected TalonFX[] motors;
+  protected PositionVoltage leaderMotorControl;
+
+  protected T elevatorMotorSetpoint;
+
+  Angle motionProfilingRotationSetpoint;
+  AngularVelocity motionProfilingVelocitySetpoint;
+
+  ElevatorConstants elevatorConstants;
+  NetworkTable elevatorNetworkTable;
+
+  // Used for motion profiling.
+  private final Timer motionProfilingTimer = new Timer();
+  protected final TrapezoidProfile motionProfile;
+
+  protected final BooleanPublisher isMotionProfilingRunningPublisher;
+
+  /**
+   * Creates the basic
+   *
+   * @param elevatorConstants The constants of the elevator to be used to generate the motion
+   *     profiling
+   * @param elevatorNetworkTable The network table for which the NetworkTablePublisher should
+   *     publish to.
+   * @param motors An array of the motors to be control by this subsystem, the first motor will be
+   *     considered the "leader."
+   * @see com.team2813.util.elevator.ElevatorConstants ElevatorConstants
+   */
+  GenericElevator(
+      ElevatorConstants elevatorConstants, NetworkTable elevatorNetworkTable, TalonFX... motors) {
+    this.elevatorConstants = elevatorConstants;
+    this.elevatorNetworkTable = elevatorNetworkTable;
+    this.motors = motors;
+
+    isMotionProfilingRunningPublisher =
+        elevatorNetworkTable
+            .getBooleanTopic("/Motion Profiling/Is Motion Profiling Running")
+            .publish();
+
+    motionProfile =
+        new TrapezoidProfile(
+            new TrapezoidProfile.Constraints(
+                elevatorConstants.maxElevatorVelocityMP.in(RotationsPerSecond),
+                elevatorConstants.maxElevatorAccelerationMP.in(RotationsPerSecondPerSecond)));
+  }
+
+  public Command setMotionProfilingSetpointCommand(T setpoint) {
+    /*
+    Code before the "return startRun" command is run once when the command is first constructed.
+    This method acts like a constructor, as the command is stored for further running.
+    We initialize the startingState and endingState only so we can update their values in the lambda later.
+    Variables that should change should be run in the "start" lambda of the startRun command.
+    */
+
+    // The TrapezoidProfile.calculate is a little misleading with its "current" parameter, as it
+    // should be called "start" as it is the state of the system at the beginning (and set only
+    // once).
+    TrapezoidProfile.State startingState =
+        new TrapezoidProfile.State(
+            motors[0].getPosition().getValue().in(Units.Rotations),
+            motors[0].getVelocity().getValue().in(Units.RotationsPerSecond));
+    TrapezoidProfile.State endingState =
+        new TrapezoidProfile.State(elevatorMotorSetpoint.get().in(Units.Rotations), 0);
+
+    // TODO: the "current" param should actually be updated with each loop
+    //  We also dont need the "motionProfilingTimer", rather in ".calculate()" it should be 0.02 sec
+    // (as per cycle).
+    return startRun(
+            () -> {
+              elevatorMotorSetpoint = setpoint;
+              motionProfilingTimer.restart();
+
+              // Setting the starting state.
+              startingState.position = motors[0].getPosition().getValue().in(Units.Rotations);
+              startingState.velocity =
+                  motors[0].getVelocity().getValue().in(Units.RotationsPerSecond);
+
+              endingState.position = elevatorMotorSetpoint.get().in(Units.Rotations);
+              isMotionProfilingRunningPublisher.accept(true);
+            },
+            () -> {
+
+              // Units of calculatedPosRots will be in rotations.
+              TrapezoidProfile.State calculatedPosRots =
+                  motionProfile.calculate(motionProfilingTimer.get(), startingState, endingState);
+
+              motionProfilingRotationSetpoint = Rotations.of(calculatedPosRots.position);
+              motionProfilingVelocitySetpoint = RotationsPerSecond.of(calculatedPosRots.velocity);
+
+              // Default unit for .withPosition() and .withVelocity() is rotations.
+              motors[0].setControl(
+                  leaderMotorControl
+                      .withPosition(calculatedPosRots.position)
+                      .withVelocity(calculatedPosRots.velocity));
+            })
+        .until(() -> motionProfile.isFinished(motionProfilingTimer.get()))
+        .finallyDo(() -> isMotionProfilingRunningPublisher.accept(false));
+  }
+}
