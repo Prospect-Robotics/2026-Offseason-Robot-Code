@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.networktables.BooleanPublisher;
 import edu.wpi.first.networktables.NetworkTable;
@@ -11,13 +12,15 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.Supplier;
 
 /**
  * Abstract class that allows reuse of code that exists across all elevators. It defines a generic
- * elevator subsystem with at least one motor (extending subsystem can
+ * elevator subsystem but subclasses can change variables as needed.
+ * Also has some simple methods for generating some boilerplate code.
  *
  * @param <T> The type of the angle supplier used to specify setpoints for controlling the motor.
  */
@@ -120,5 +123,25 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
             })
         .until(() -> motionProfile.isFinished(motionProfilingTimer.get()))
         .finallyDo(() -> isMotionProfilingRunningPublisher.accept(false));
+  }
+
+  /**
+   * @param elevatorConstants The constants for the simulation to inherit.
+   * @param elevatorMotorsGearBox The type and number of motors for the simulation to inherit.
+   * @param simulateGravity Whether to apply gravity to the elevator (i.e., horizontal extender vs
+   *     vertical elevator).
+   * @return The constructed elevator sim object which will start at the minimum height constant.
+   */
+  public static ElevatorSim generateElevatorSimFromElevatorConstants(
+      ElevatorConstants elevatorConstants, DCMotor elevatorMotorsGearBox, boolean simulateGravity) {
+    return new ElevatorSim(
+        elevatorMotorsGearBox,
+        elevatorConstants.getMotorToElevatorGearing().getGearRatio(),
+        elevatorConstants.getCarriageWeight().in(Kilograms),
+        elevatorConstants.getPulleyRadius().in(Meters),
+        elevatorConstants.getMinElevatorHeight().in(Meters),
+        elevatorConstants.getMaxElevatorHeight().in(Meters),
+        simulateGravity,
+        elevatorConstants.getMinElevatorHeight().in(Meters));
   }
 }
