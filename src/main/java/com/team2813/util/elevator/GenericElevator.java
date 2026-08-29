@@ -89,7 +89,7 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
 
     // TODO: the "current" param should actually be updated with each loop
     //  We also dont need the "motionProfilingTimer", rather in ".calculate()" it should be 0.02 sec
-    // (as per cycle).
+    //  (as per cycle).
     return startRun(
             () -> {
               elevatorMotorSetpoint = setpoint;
