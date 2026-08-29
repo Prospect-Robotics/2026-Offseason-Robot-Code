@@ -31,14 +31,14 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
 
   protected T elevatorMotorSetpoint;
 
-  Angle motionProfilingRotationSetpoint;
-  AngularVelocity motionProfilingVelocitySetpoint;
+  protected Angle motionProfilingRotationSetpoint;
+  protected AngularVelocity motionProfilingVelocitySetpoint;
 
-  ElevatorConstants elevatorConstants;
-  NetworkTable elevatorNetworkTable;
+  protected final ElevatorConstants elevatorConstants;
+  protected final NetworkTable elevatorNetworkTable;
 
   // Used for motion profiling.
-  private final Timer motionProfilingTimer = new Timer();
+  protected final Timer motionProfilingTimer = new Timer();
   protected final TrapezoidProfile motionProfile;
 
   protected final BooleanPublisher isMotionProfilingRunningPublisher;
