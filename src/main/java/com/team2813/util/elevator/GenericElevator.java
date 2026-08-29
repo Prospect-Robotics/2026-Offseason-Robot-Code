@@ -13,8 +13,8 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.*;
+
 import java.util.function.Supplier;
 
 /**
@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 public abstract class GenericElevator<T extends Supplier<Angle>> extends SubsystemBase {
 
   protected TalonFX[] motors;
-  protected PositionVoltage leaderMotorControl;
+  protected PositionVoltage leaderMotorPositionalControl;
 
   protected T elevatorMotorSetpoint;
 
@@ -54,7 +54,7 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
    *     considered the "leader."
    * @see com.team2813.util.elevator.ElevatorConstants ElevatorConstants
    */
-  GenericElevator(
+  public GenericElevator(
       ElevatorConstants elevatorConstants, NetworkTable elevatorNetworkTable, TalonFX... motors) {
     this.elevatorConstants = elevatorConstants;
     this.elevatorNetworkTable = elevatorNetworkTable;
@@ -72,6 +72,22 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
                 elevatorConstants.maxElevatorAccelerationMP.in(RotationsPerSecondPerSecond)));
   }
 
+    /**
+     * Controls the setpoint purely through PID and FF.
+     * @param setpoint The supplier for the setpoint that the elevator should reach, it will be applied to the first motor in the motor array (leader).
+     * @return A {@code RunCommand} intended to be used for binding to a Trigger.
+     * @see edu.wpi.first.wpilibj2.command.RunCommand
+     */
+  public Command setSetpointCommand(T setpoint) {
+      return new InstantCommand( () -> motors[0].setControl(leaderMotorPositionalControl));
+  }
+
+    /**
+     * Controls the setpoint via motion profiling, PID, and FF
+     * @param setpoint The supplier for the setpoint that the elevator should reach, it will be applied to the first motor in the motor array (leader).
+     * @return A {@code RunCommand} intended to be used for binding to a Trigger.
+     * @see edu.wpi.first.wpilibj2.command.RunCommand
+     */
   public Command setMotionProfilingSetpointCommand(T setpoint) {
     /*
     Code before the "return startRun" command is run once when the command is first constructed.
@@ -117,7 +133,7 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
 
               // Default unit for .withPosition() and .withVelocity() is rotations.
               motors[0].setControl(
-                  leaderMotorControl
+                  leaderMotorPositionalControl
                       .withPosition(calculatedPosRots.position)
                       .withVelocity(calculatedPosRots.velocity));
             })
