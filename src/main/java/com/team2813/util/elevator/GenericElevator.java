@@ -44,7 +44,7 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
   protected final BooleanPublisher isMotionProfilingRunningPublisher;
 
   /**
-   * Creates the basic
+   * Creates the basic components of an elevator.
    *
    * @param elevatorConstants The constants of the elevator to be used to generate the motion
    *     profiling
