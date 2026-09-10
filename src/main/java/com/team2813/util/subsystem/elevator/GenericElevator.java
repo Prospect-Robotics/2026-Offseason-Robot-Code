@@ -1,4 +1,4 @@
-package com.team2813.util.elevator;
+package com.team2813.util.subsystem.elevator;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -52,7 +52,7 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
    *     publish to.
    * @param motors An array of the motors to be control by this subsystem, the first motor will be
    *     considered the "leader."
-   * @see com.team2813.util.elevator.ElevatorConstants ElevatorConstants
+   * @see com.team2813.util.subsystem.elevator.ElevatorConstants ElevatorConstants
    */
   public GenericElevator(
       ElevatorConstants elevatorConstants, NetworkTable elevatorNetworkTable, TalonFX... motors) {
