@@ -14,13 +14,12 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj2.command.*;
-
 import java.util.function.Supplier;
 
 /**
  * Abstract class that allows reuse of code that exists across all elevators. It defines a generic
- * elevator subsystem but subclasses can change variables as needed.
- * Also has some simple methods for generating some boilerplate code.
+ * elevator subsystem but subclasses can change variables as needed. Also has some simple methods
+ * for generating some boilerplate code.
  *
  * @param <T> The type of the angle supplier used to specify setpoints for controlling the motor.
  */
@@ -72,22 +71,26 @@ public abstract class GenericElevator<T extends Supplier<Angle>> extends Subsyst
                 elevatorConstants.maxElevatorAccelerationMP.in(RotationsPerSecondPerSecond)));
   }
 
-    /**
-     * Controls the setpoint purely through PID and FF.
-     * @param setpoint The supplier for the setpoint that the elevator should reach, it will be applied to the first motor in the motor array (leader).
-     * @return A {@code RunCommand} intended to be used for binding to a Trigger.
-     * @see edu.wpi.first.wpilibj2.command.RunCommand
-     */
+  /**
+   * Controls the setpoint purely through PID and FF.
+   *
+   * @param setpoint The supplier for the setpoint that the elevator should reach, it will be
+   *     applied to the first motor in the motor array (leader).
+   * @return A {@code RunCommand} intended to be used for binding to a Trigger.
+   * @see edu.wpi.first.wpilibj2.command.RunCommand
+   */
   public Command setSetpointCommand(T setpoint) {
-      return new InstantCommand( () -> motors[0].setControl(leaderMotorPositionalControl));
+    return new InstantCommand(() -> motors[0].setControl(leaderMotorPositionalControl));
   }
 
-    /**
-     * Controls the setpoint via motion profiling, PID, and FF
-     * @param setpoint The supplier for the setpoint that the elevator should reach, it will be applied to the first motor in the motor array (leader).
-     * @return A {@code RunCommand} intended to be used for binding to a Trigger.
-     * @see edu.wpi.first.wpilibj2.command.RunCommand
-     */
+  /**
+   * Controls the setpoint via motion profiling, PID, and FF
+   *
+   * @param setpoint The supplier for the setpoint that the elevator should reach, it will be
+   *     applied to the first motor in the motor array (leader).
+   * @return A {@code RunCommand} intended to be used for binding to a Trigger.
+   * @see edu.wpi.first.wpilibj2.command.RunCommand
+   */
   public Command setMotionProfilingSetpointCommand(T setpoint) {
     /*
     Code before the "return startRun" command is run once when the command is first constructed.
