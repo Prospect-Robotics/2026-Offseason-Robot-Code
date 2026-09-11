@@ -12,6 +12,8 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   private TalonFX[] leaderMotors;
   private TalonFX[] followerMotors;
 
+
+
   private Elevator(ElevatorBuilder<T> elevatorBuilder) {
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.leaderMotors = elevatorBuilder.leaderMotors;
@@ -20,29 +22,21 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
 
   public static class ElevatorBuilder<T extends Supplier<Angle>> {
     private ElevatorConstants elevatorConstants;
-    private boolean elevatorConstantsSupplied = false;
-
     private TalonFX[] leaderMotors;
-    private boolean leaderMotorsSupplied = false;
-
     private TalonFX[] followerMotors;
-    private boolean followerMotorsSupplied = false;
 
     public ElevatorBuilder<T> withElevatorConstants(ElevatorConstants elevatorConstants) {
       this.elevatorConstants = elevatorConstants;
-      elevatorConstantsSupplied = true;
       return this;
     }
 
     public ElevatorBuilder<T> withLeaderMotors(TalonFX... leaderMotors) {
       this.leaderMotors = leaderMotors;
-      leaderMotorsSupplied = true;
       return this;
     }
 
     public ElevatorBuilder<T> withFollowerMotors(TalonFX... followerMotors) {
       this.followerMotors = followerMotors;
-      followerMotorsSupplied = true;
       return this;
     }
 
