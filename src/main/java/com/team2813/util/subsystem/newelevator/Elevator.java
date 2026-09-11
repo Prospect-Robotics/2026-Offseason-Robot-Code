@@ -7,6 +7,11 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+/**
+ * A generic elevator that allows for resuing logic persistent across all types of elevators (vertical and horizontal).
+ * @param <T> The type of the angle supplier used to set the elevator's positional setpoint.
+ *           This could be an {@link Enum} that implements {@link Supplier}.
+ */
 public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   private ElevatorConstants elevatorConstants;
   private TalonFX[] leaderMotors;
@@ -20,7 +25,13 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     this.elevatorNetworkTable = elevatorBuilder.elevatorNetworkTable;
   }
 
+  /**
+   * Builder class to construct {@link Elevator} instances.
+   * @param <T> The type of the angle supplier used to set the elevator's positional setpoint.
+   *           This could be an {@link Enum} that implements {@link Supplier}.
+   */
   public static class ElevatorBuilder<T extends Supplier<Angle>> {
+    // All variables here are required to be non-null (filled out).
     private ElevatorConstants elevatorConstants;
     private TalonFX[] leaderMotors;
     private TalonFX[] followerMotors;
