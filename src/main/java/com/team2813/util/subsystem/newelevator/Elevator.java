@@ -2,6 +2,7 @@ package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
@@ -18,11 +19,19 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   private TalonFX[] followerMotors;
   private NetworkTable elevatorNetworkTable;
 
+  /**
+   * How many instances of the elevator exist. Mainly used for automatic network table naming.
+   * There is no guarantee that this is accurate to the amount of elevator objects that exist in memory (i.e. not GC'd)
+   */
+  public static int elevatorInstances = 0;
+
   private Elevator(ElevatorBuilder<T> elevatorBuilder) {
+    elevatorInstances++;
+
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.leaderMotors = elevatorBuilder.leaderMotors;
     this.followerMotors = elevatorBuilder.followerMotors;
-    this.elevatorNetworkTable = elevatorBuilder.elevatorNetworkTable;
+    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevator " + elevatorInstances);
   }
 
   /**
@@ -35,7 +44,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     private ElevatorConstants elevatorConstants;
     private TalonFX[] leaderMotors;
     private TalonFX[] followerMotors;
-    private NetworkTable elevatorNetworkTable;
+    private NetworkTable subsystemsNetworkTable;
 
     public ElevatorBuilder<T> withElevatorConstants(ElevatorConstants elevatorConstants) {
       this.elevatorConstants = elevatorConstants;
@@ -52,8 +61,8 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
       return this;
     }
 
-    public ElevatorBuilder<T> withNetworkTable(NetworkTable elevatorNetworkTable) {
-      this.elevatorNetworkTable = elevatorNetworkTable;
+    public ElevatorBuilder<T> withNetworkTable(NetworkTable subsystemsNetworkTable) {
+      this.subsystemsNetworkTable = subsystemsNetworkTable;
       return this;
     }
 
@@ -61,7 +70,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
       Objects.requireNonNull(elevatorConstants, "ElevatorConstants cannot be null.");
       Objects.requireNonNull(leaderMotors, "LeaderMotors cannot be null.");
       Objects.requireNonNull(followerMotors, "FollowerMotors cannot be null.");
-      Objects.requireNonNull(elevatorNetworkTable, "ElevatorNetworkTable cannot be null.");
+      Objects.requireNonNull(subsystemsNetworkTable, "ElevatorNetworkTable cannot be null.");
 
       return new Elevator<T>(this);
     }
