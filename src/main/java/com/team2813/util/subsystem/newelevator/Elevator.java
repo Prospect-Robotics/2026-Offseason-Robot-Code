@@ -31,7 +31,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.leaderMotors = elevatorBuilder.leaderMotors;
     this.followerMotors = elevatorBuilder.followerMotors;
-    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevator " + elevatorInstances);
+    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
   }
 
   /**
