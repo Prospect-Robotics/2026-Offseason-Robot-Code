@@ -2,7 +2,6 @@ package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
@@ -15,8 +14,7 @@ import java.util.function.Supplier;
  */
 public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   private ElevatorConstants elevatorConstants;
-  private TalonFX[] leaderMotors;
-  private TalonFX[] followerMotors;
+  private TalonFX[] motors;
   private NetworkTable elevatorNetworkTable;
 
   /**
@@ -29,8 +27,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     elevatorInstances++;
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
-    this.leaderMotors = elevatorBuilder.leaderMotors;
-    this.followerMotors = elevatorBuilder.followerMotors;
+    this.motors = elevatorBuilder.motors;
     this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
   }
 
@@ -42,8 +39,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   public static class ElevatorBuilder<T extends Supplier<Angle>> {
     // All variables here are required to be non-null (filled out).
     private ElevatorConstants elevatorConstants;
-    private TalonFX[] leaderMotors;
-    private TalonFX[] followerMotors;
+    private TalonFX[] motors;
     private NetworkTable subsystemsNetworkTable;
 
     public ElevatorBuilder<T> withElevatorConstants(ElevatorConstants elevatorConstants) {
@@ -51,13 +47,8 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
       return this;
     }
 
-    public ElevatorBuilder<T> withLeaderMotors(TalonFX... leaderMotors) {
-      this.leaderMotors = leaderMotors;
-      return this;
-    }
-
-    public ElevatorBuilder<T> withFollowerMotors(TalonFX... followerMotors) {
-      this.followerMotors = followerMotors;
+    public ElevatorBuilder<T> withMotors(TalonFX... motors) {
+      this.motors = motors;
       return this;
     }
 
@@ -68,8 +59,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
 
     public Elevator<T> build() {
       Objects.requireNonNull(elevatorConstants, "ElevatorConstants cannot be null.");
-      Objects.requireNonNull(leaderMotors, "LeaderMotors cannot be null.");
-      Objects.requireNonNull(followerMotors, "FollowerMotors cannot be null.");
+      Objects.requireNonNull(motors, "LeaderMotors cannot be null.");
       Objects.requireNonNull(subsystemsNetworkTable, "ElevatorNetworkTable cannot be null.");
 
       return new Elevator<T>(this);
