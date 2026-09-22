@@ -13,15 +13,16 @@ import java.util.function.Supplier;
  *           This could be an {@link Enum} that implements {@link Supplier}.
  */
 public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
-  private ElevatorConstants elevatorConstants;
-  private TalonFX[] motors;
-  private NetworkTable elevatorNetworkTable;
 
   /**
    * How many instances of the elevator exist. Mainly used for automatic network table naming.
    * There is no guarantee that this is accurate to the amount of elevator objects that exist in memory (i.e. not GC'd)
    */
   public static int elevatorInstances = 0;
+
+  private ElevatorConstants elevatorConstants;
+  private TalonFX[] motors;
+  private NetworkTable elevatorNetworkTable;
 
   private Elevator(ElevatorBuilder<T> elevatorBuilder) {
     elevatorInstances++;
@@ -30,6 +31,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     this.motors = elevatorBuilder.motors;
     this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
   }
+
 
   /**
    * Builder class to construct {@link Elevator} instances.
