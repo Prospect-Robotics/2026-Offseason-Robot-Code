@@ -1,6 +1,7 @@
 package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.networktables.GenericPublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -21,6 +22,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   public static int elevatorInstances = 0;
 
   private ElevatorConstants elevatorConstants;
+  private GenericPublisher[] motorRotationPublishers;
   private TalonFX[] motors;
   private NetworkTable elevatorNetworkTable;
 
@@ -32,6 +34,19 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
   }
 
+
+  @Override
+  public void periodic() {
+    // Only log the motor rotations because other motor values (i.e. voltage and velocity) are logged to the hoot logs.
+    for (TalonFX motor : motors) {
+      // TODO: Log position of the motors
+    }
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    // TODO: add necessary sim code here.
+  }
 
   /**
    * Builder class to construct {@link Elevator} instances.
