@@ -1,6 +1,7 @@
 package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.GenericPublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.measure.Angle;
@@ -22,7 +23,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   public static int elevatorInstances = 0;
 
   private ElevatorConstants elevatorConstants;
-  private GenericPublisher[] motorRotationPublishers;
+  private DoublePublisher[] motorRotationPublishers;
   private TalonFX[] motors;
   private NetworkTable elevatorNetworkTable;
 
@@ -31,6 +32,13 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.motors = elevatorBuilder.motors;
+
+    motorRotationPublishers = new DoublePublisher[motors.length];
+
+    for (int i = 0; i < motorRotationPublishers.length; i++) {
+      motorRotationPublishers[i] = elevatorNetworkTable.getDoubleTopic("Motor " + i + " Rotation (rots)").publish();
+    }
+
     this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
   }
 
@@ -38,9 +46,12 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   @Override
   public void periodic() {
     // Only log the motor rotations because other motor values (i.e. voltage and velocity) are logged to the hoot logs.
+    int i = 0;
     for (TalonFX motor : motors) {
-      // TODO: Log position of the motors
+      // Log the position of each motor.
+      motorRotationPublishers[i++].accept(motor.getPosition().getValueAsDouble());
     }
+
   }
 
   @Override
