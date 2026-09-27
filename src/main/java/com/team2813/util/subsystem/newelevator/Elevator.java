@@ -1,6 +1,7 @@
 package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.measure.Angle;
@@ -11,6 +12,9 @@ import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
 import java.util.function.Supplier;
+
+import static edu.wpi.first.units.Units.Kilograms;
+import static edu.wpi.first.units.Units.Meters;
 
 // TODO: Eventually figure out a way to set up motors in the code here.
 /**
@@ -27,13 +31,13 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   public static int elevatorInstances = 0;
 
   // General stuff for the Elevator
-  private ElevatorConstants elevatorConstants;
-  private DoublePublisher[] motorRotationPublishers;
-  private TalonFX[] motors;
-  private NetworkTable elevatorNetworkTable;
+  private final ElevatorConstants elevatorConstants;
+  private final DoublePublisher[] motorRotationPublishers;
+  private final TalonFX[] motors;
+  private final NetworkTable elevatorNetworkTable;
 
   // General stuff for the Simulation
-  private ElevatorSim elevatorSim;
+  private final ElevatorSim elevatorSim;
 
   private Mechanism2d elevatorMechanism;
   private MechanismRoot2d elevatorMechanismRoot;
@@ -48,6 +52,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     elevatorInstances++;
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
+    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
     this.motors = elevatorBuilder.motors;
 
     motorRotationPublishers = new DoublePublisher[motors.length];
@@ -56,7 +61,17 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
       motorRotationPublishers[i] = elevatorNetworkTable.getDoubleTopic("Motor " + i + " Rotation (rots)").publish();
     }
 
-    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable("Elevators/Elevator " + elevatorInstances);
+    elevatorSim = new ElevatorSim(
+      elevatorConstants.getElevatorMotorGearbox(),
+      elevatorConstants.getMotorToElevatorGearing().getGearRatio(),
+      elevatorConstants.getCarriageWeight().in(Kilograms),
+      elevatorConstants.getPulleyRadius().in(Meters),
+      elevatorConstants.getMinElevatorHeight().in(Meters),
+      elevatorConstants.getMaxElevatorHeight().in(Meters),
+      elevatorConstants.getGravityApplicable(),
+      elevatorConstants.getMinElevatorHeight().in(Meters)
+    );
+
   }
 
 

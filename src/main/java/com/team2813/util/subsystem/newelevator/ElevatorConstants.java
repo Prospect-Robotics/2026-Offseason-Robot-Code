@@ -34,6 +34,11 @@ public class ElevatorConstants {
    */
   protected DCMotor elevatorMotorGearbox;
 
+  /**
+   * If gravity matters for the elevator, (i.e. horizontal vs vertical elevator).
+   */
+  protected boolean gravityApplicable;
+
   // Constants for Motion Profiling
   /** The maximum allowed angular velocity of the motor. */
   protected AngularVelocity maxElevatorVelocityMP;
@@ -58,6 +63,7 @@ public class ElevatorConstants {
       GearRatio motorToElevatorGearing,
       Mass carriageWeight,
       DCMotor elevatorMotorGearbox,
+      boolean gravityApplicable,
       AngularVelocity maxElevatorVelocityMP,
       AngularAcceleration maxElevatorAccelerationMP) {
     this.maxElevatorHeight = maxElevatorHeight;
@@ -66,6 +72,7 @@ public class ElevatorConstants {
     this.motorToElevatorGearing = motorToElevatorGearing;
     this.carriageWeight = carriageWeight;
     this.elevatorMotorGearbox = elevatorMotorGearbox;
+    this.gravityApplicable = gravityApplicable;
     this.maxElevatorVelocityMP = maxElevatorVelocityMP;
     this.maxElevatorAccelerationMP = maxElevatorAccelerationMP;
   }
@@ -111,6 +118,13 @@ public class ElevatorConstants {
    */
   public DCMotor getElevatorMotorGearbox() {
     return elevatorMotorGearbox;
+  }
+
+  /**
+   * If gravity matters for the elevator, (i.e. horizontal vs vertical elevator).
+   */
+  public boolean getGravityApplicable() {
+    return gravityApplicable;
   }
 
   /**
