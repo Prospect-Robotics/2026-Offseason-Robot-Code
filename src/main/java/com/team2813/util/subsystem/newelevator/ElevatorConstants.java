@@ -1,6 +1,7 @@
 package com.team2813.util.subsystem.newelevator;
 
 import com.team2813.util.GearRatio;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
@@ -27,6 +28,12 @@ public class ElevatorConstants {
   /** The weight of the elevator's carriage, can be measured from the CAD or empirically. */
   protected Mass carriageWeight;
 
+  // Constants for Simulation
+  /**
+   * The type and number of motors used in the elevator's gearbox.
+   */
+  protected DCMotor elevatorMotorGearbox;
+
   // Constants for Motion Profiling
   /** The maximum allowed angular velocity of the motor. */
   protected AngularVelocity maxElevatorVelocityMP;
@@ -50,6 +57,7 @@ public class ElevatorConstants {
       Distance pulleyRadius,
       GearRatio motorToElevatorGearing,
       Mass carriageWeight,
+      DCMotor elevatorMotorGearbox,
       AngularVelocity maxElevatorVelocityMP,
       AngularAcceleration maxElevatorAccelerationMP) {
     this.maxElevatorHeight = maxElevatorHeight;
@@ -57,6 +65,7 @@ public class ElevatorConstants {
     this.pulleyRadius = pulleyRadius;
     this.motorToElevatorGearing = motorToElevatorGearing;
     this.carriageWeight = carriageWeight;
+    this.elevatorMotorGearbox = elevatorMotorGearbox;
     this.maxElevatorVelocityMP = maxElevatorVelocityMP;
     this.maxElevatorAccelerationMP = maxElevatorAccelerationMP;
   }
@@ -95,6 +104,13 @@ public class ElevatorConstants {
    */
   public Mass getCarriageWeight() {
     return carriageWeight;
+  }
+
+  /**
+   * The type and number of motors used in the elevator's gearbox.
+   */
+  public DCMotor getElevatorMotorGearbox() {
+    return elevatorMotorGearbox;
   }
 
   /**
