@@ -2,13 +2,17 @@ package com.team2813.util.subsystem.newelevator;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.GenericPublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.simulation.ElevatorSim;
+import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
+import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
+import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+// TODO: Eventually figure out a way to set up motors in the code here.
 /**
  * A generic elevator that allows for resuing logic persistent across all types of elevators (vertical and horizontal).
  * @param <T> The type of the angle supplier used to set the elevator's positional setpoint.
@@ -22,10 +26,23 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
    */
   public static int elevatorInstances = 0;
 
+  // General stuff for the Elevator
   private ElevatorConstants elevatorConstants;
   private DoublePublisher[] motorRotationPublishers;
   private TalonFX[] motors;
   private NetworkTable elevatorNetworkTable;
+
+  // General stuff for the Simulation
+  private ElevatorSim elevatorSim;
+
+  private Mechanism2d elevatorMechanism;
+  private MechanismRoot2d elevatorMechanismRoot;
+  private MechanismLigament2d elevatorMechanismLigament;
+
+  // TODO: Maybe do away with motion profiling because motion magic is better oriented.
+  // General stuff for Motion Profiling
+//  private Angle motionProfilingRotationSetpoint;
+//  private AngularVelocity motionProfilingVelocitySetpoint;
 
   private Elevator(ElevatorBuilder<T> elevatorBuilder) {
     elevatorInstances++;
