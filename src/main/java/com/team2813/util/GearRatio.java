@@ -6,8 +6,8 @@ package com.team2813.util;
  */
 public class GearRatio {
 
-  private final int numberOfDrivingTeeth;
   private final int numberOfDrivenTeeth;
+  private final int numberOfDrivingTeeth;
   private final double gearRatio;
 
   private final GearRatioType gearRatioType;
@@ -18,9 +18,9 @@ public class GearRatio {
    * @param numberOfDrivingTeeth Number of teeth on the driving (input) gear.
    * @param numberOfDrivenTeeth Number of teeth on the driven (output) gear.
    */
-  public GearRatio(int numberOfDrivingTeeth, int numberOfDrivenTeeth) {
-    this.numberOfDrivingTeeth = numberOfDrivingTeeth;
+  public GearRatio(int numberOfDrivenTeeth, int numberOfDrivingTeeth) {
     this.numberOfDrivenTeeth = numberOfDrivenTeeth;
+    this.numberOfDrivingTeeth = numberOfDrivingTeeth;
 
     gearRatio = (double) numberOfDrivenTeeth / numberOfDrivingTeeth;
 
@@ -56,6 +56,22 @@ public class GearRatio {
   /** Number of teeth on the driving (input) gear. */
   public int getNumberOfDrivingTeeth() {
     return numberOfDrivingTeeth;
+  }
+
+  /**
+   * Will multiply the ratio of the gears in a compound drivetrain.
+   * Meaning where the output gear's shaft of one gearbox is attached to the shaft of the input gear of another gearbox.
+   * <br><br>
+   * In cases where there is a middle gear that receives input from the input gear and powers the output gear,
+   * the gear ratio will still be {@code driven:driving}.
+   *
+   * @param gearRatio Gear ratio whose input is attached via a shaft to the output gear's shaft of this gear ratio,
+   *                  or vice versa, as multiplication does not care about order.
+   * @return The new product as a gear ratio.
+   */
+  public GearRatio addGearRatio(GearRatio gearRatio) {
+    return new GearRatio(this.numberOfDrivenTeeth*gearRatio.numberOfDrivenTeeth,
+      this.numberOfDrivingTeeth*gearRatio.numberOfDrivingTeeth);
   }
 
   /**
