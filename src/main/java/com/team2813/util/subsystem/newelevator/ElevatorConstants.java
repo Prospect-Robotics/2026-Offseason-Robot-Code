@@ -29,14 +29,10 @@ public class ElevatorConstants {
   protected Mass carriageWeight;
 
   // Constants for Simulation
-  /**
-   * The type and number of motors used in the elevator's gearbox.
-   */
+  /** The type and number of motors used in the elevator's gearbox. */
   protected DCMotor elevatorMotorGearbox;
 
-  /**
-   * If gravity matters for the elevator, (i.e. horizontal vs vertical elevator).
-   */
+  /** If gravity matters for the elevator, (i.e. horizontal vs vertical elevator). */
   protected boolean gravityApplicable;
 
   // Constants for Motion Profiling
@@ -113,16 +109,12 @@ public class ElevatorConstants {
     return carriageWeight;
   }
 
-  /**
-   * The type and number of motors used in the elevator's gearbox.
-   */
+  /** The type and number of motors used in the elevator's gearbox. */
   public DCMotor getElevatorMotorGearbox() {
     return elevatorMotorGearbox;
   }
 
-  /**
-   * If gravity matters for the elevator, (i.e. horizontal vs vertical elevator).
-   */
+  /** If gravity matters for the elevator, (i.e. horizontal vs vertical elevator). */
   public boolean getGravityApplicable() {
     return gravityApplicable;
   }

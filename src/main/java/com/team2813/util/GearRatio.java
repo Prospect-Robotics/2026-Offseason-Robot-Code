@@ -59,19 +59,20 @@ public class GearRatio {
   }
 
   /**
-   * Will multiply the ratio of the gears in a compound drivetrain.
-   * Meaning where the output gear's shaft of one gearbox is attached to the shaft of the input gear of another gearbox.
-   * <br><br>
-   * In cases where there is a middle gear that receives input from the input gear and powers the output gear,
-   * the gear ratio will still be {@code driven:driving}.
+   * Will multiply the ratio of the gears in a compound drivetrain. Meaning where the output gear's
+   * shaft of one gearbox is attached to the shaft of the input gear of another gearbox. <br>
+   * <br>
+   * In cases where there is a middle gear that receives input from the input gear and powers the
+   * output gear, the gear ratio will still be {@code driven:driving}.
    *
-   * @param gearRatio Gear ratio whose input is attached via a shaft to the output gear's shaft of this gear ratio,
-   *                  or vice versa, as multiplication does not care about order.
+   * @param gearRatio Gear ratio whose input is attached via a shaft to the output gear's shaft of
+   *     this gear ratio, or vice versa, as multiplication does not care about order.
    * @return The new product as a gear ratio.
    */
   public GearRatio addGearRatio(GearRatio gearRatio) {
-    return new GearRatio(this.numberOfDrivenTeeth*gearRatio.numberOfDrivenTeeth,
-      this.numberOfDrivingTeeth*gearRatio.numberOfDrivingTeeth);
+    return new GearRatio(
+        this.numberOfDrivenTeeth * gearRatio.numberOfDrivenTeeth,
+        this.numberOfDrivingTeeth * gearRatio.numberOfDrivingTeeth);
   }
 
   /**
