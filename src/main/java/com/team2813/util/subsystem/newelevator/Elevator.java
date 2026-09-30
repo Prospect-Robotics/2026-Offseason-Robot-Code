@@ -80,7 +80,6 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
             elevatorConstants.getGravityApplicable(),
             elevatorConstants.getMinElevatorHeight().in(Meters));
 
-
     // Mechanism 2D (Simulation Visualization Set Up).
     elevatorMechanism =
         new Mechanism2d(
@@ -98,7 +97,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
             new MechanismLigament2d(
                 "Elevator " + elevatorInstances + " Ligament",
                 elevatorConstants.getMinElevatorHeight().in(Meters),
-                (elevatorConstants.getGravityApplicable()) ? 0 : 90))
+                (elevatorConstants.getGravityApplicable()) ? 0 : 90));
   }
 
   @Override
