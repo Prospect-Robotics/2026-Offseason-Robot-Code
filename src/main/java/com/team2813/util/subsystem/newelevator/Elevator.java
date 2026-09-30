@@ -54,10 +54,12 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     elevatorInstances++;
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
+    this.motors = elevatorBuilder.motors;
+
+    // Logging Set Up
     this.elevatorNetworkTable =
         elevatorBuilder.subsystemsNetworkTable.getSubTable(
             "Elevators/Elevator " + elevatorInstances);
-    this.motors = elevatorBuilder.motors;
 
     motorRotationPublishers = new DoublePublisher[motors.length];
 
@@ -66,6 +68,7 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
           elevatorNetworkTable.getDoubleTopic("Motor " + i + " Rotation (rots)").publish();
     }
 
+    // Simulation Set Up
     elevatorSim =
         new ElevatorSim(
             elevatorConstants.getElevatorMotorGearbox(),
@@ -76,6 +79,26 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
             elevatorConstants.getMaxElevatorHeight().in(Meters),
             elevatorConstants.getGravityApplicable(),
             elevatorConstants.getMinElevatorHeight().in(Meters));
+
+
+    // Mechanism 2D (Simulation Visualization Set Up).
+    elevatorMechanism =
+        new Mechanism2d(
+            elevatorConstants.getMaxElevatorHeight().in(Meters) * 2,
+            elevatorConstants.getMaxElevatorHeight().in(Meters) * 2);
+
+    elevatorMechanismRoot =
+        elevatorMechanism.getRoot(
+            "Elevator " + elevatorInstances + " Root",
+            elevatorConstants.getMaxElevatorHeight().in(Meters),
+            elevatorConstants.getMaxElevatorHeight().in(Meters) * 0.5);
+
+    elevatorMechanismLigament =
+        elevatorMechanismRoot.append(
+            new MechanismLigament2d(
+                "Elevator " + elevatorInstances + " Ligament",
+                elevatorConstants.getMinElevatorHeight().in(Meters),
+                (elevatorConstants.getGravityApplicable()) ? 0 : 90))
   }
 
   @Override
