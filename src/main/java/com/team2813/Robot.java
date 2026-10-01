@@ -7,6 +7,7 @@
 
 package com.team2813;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.team2813.generated.BuildConstants;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -28,6 +29,8 @@ public class Robot extends LoggedRobot {
   private RobotContainer robotContainer;
 
   public Robot() {
+    SignalLogger.setPath("/U/logs"); // Same as advantage kit.
+
     // Record metadata
     Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
     Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
