@@ -1,21 +1,26 @@
 package com.team2813.util.subsystem.newelevator;
 
-import static edu.wpi.first.units.Units.Kilograms;
-import static edu.wpi.first.units.Units.Meters;
-
+import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.team2813.Robot;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
 import java.util.function.Supplier;
+
+import static edu.wpi.first.units.Units.*;
 
 // TODO: Eventually figure out a way to set up motors in the code here.
 /**
@@ -51,10 +56,21 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   private MechanismRoot2d elevatorMechanismRoot;
   private MechanismLigament2d elevatorMechanismLigament;
 
+  private Angle currentMotorsSetpoint;
+  private final PositionVoltage motorPositionalControl = new PositionVoltage(0);
+
   // TODO: Maybe do away with motion profiling because motion magic is better oriented.
   // General stuff for Motion Profiling
-  //  private Angle motionProfilingRotationSetpoint;
-  //  private AngularVelocity motionProfilingVelocitySetpoint;
+  private Angle motionProfilingRotationSetpoint;
+  private AngularVelocity motionProfilingVelocitySetpoint;
+
+  private final DoublePublisher motionProfilingRotationSetpointPublisher;
+  private final DoublePublisher motionProfilingVelocitySetpointPublisher;
+
+  private final Timer motionProfilingTimer = new Timer();
+  private final TrapezoidProfile motionProfile;
+  private static final double MOTION_PROFILING_DELTA_TIME = 0.02;
+
 
   private Elevator(ElevatorBuilder<T> elevatorBuilder) {
     elevatorInstances++;
@@ -71,6 +87,15 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
     motorVoltagePublishers = new DoublePublisher[motors.length];
     motorVelocityPublishers = new DoublePublisher[motors.length];
     motorSupplyCurrentPublishers = new DoublePublisher[motors.length];
+
+    motionProfilingRotationSetpointPublisher = elevatorNetworkTable.getDoubleTopic("Motion Profiling Motor Rotations Setpoint (rots)").publish();
+    motionProfilingVelocitySetpointPublisher = elevatorNetworkTable.getDoubleTopic("Motion Profiling Motor Velocity Setpoint (rps)").publish();
+
+    motionProfile = new TrapezoidProfile(
+        new TrapezoidProfile.Constraints(
+            elevatorConstants.maxElevatorVelocityMP.in(Units.RotationsPerSecond),
+            elevatorConstants.maxElevatorAccelerationMP.in(Units.RotationsPerSecondPerSecond)
+        ));
 
     for (int i = 0; i < motors.length; i++) {
       motorRotationPublishers[i] =
@@ -125,6 +150,42 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
         simMotors[i].setSupplyVoltage(13);
       }
     }
+  }
+
+  /**
+   * Sets the setpoint that the motor will move toward.
+   * @param motorsSetpoint Position for the motor to move to with a motion profile.
+   * @return A command to be bound to a trigger
+   */
+  public Command moveToRotationMotionProfiled(Angle motorsSetpoint) {
+    currentMotorsSetpoint = motorsSetpoint;
+
+    TrapezoidProfile.State startingState = new TrapezoidProfile.State();
+    TrapezoidProfile.State endingState = new TrapezoidProfile.State(motorsSetpoint.in(Rotations), 0);
+
+    // TODO: Maybe run motion profiling for each motor individually? Will need to test in sim and the real robot.
+    return startRun(
+        () -> motionProfilingTimer.restart(),
+        () -> {
+          startingState.position = motors[0].getPosition().getValue().in(Units.Rotations);
+          startingState.velocity = motors[0].getVelocity().getValue().in(Units.RotationsPerSecond);
+
+          // Units of calculatedPosRots will be in rotations.
+          TrapezoidProfile.State calculatedPosRots = motionProfile.calculate(
+              MOTION_PROFILING_DELTA_TIME,
+              startingState,
+              endingState);
+
+          motionProfilingRotationSetpoint=Rotations.of(calculatedPosRots.position);
+          motionProfilingVelocitySetpoint=RotationsPerSecond.of(calculatedPosRots.velocity);
+
+          // Default unit for .withPosition() and .withVelocity() is rotations.
+          for (TalonFX motor : motors) {
+            motor.setControl(motorPositionalControl.withPosition(calculatedPosRots.position).withVelocity(calculatedPosRots.velocity));
+          }
+        }
+    ).until(() -> motionProfile.isFinished(motionProfilingTimer.get()));
+
   }
 
   @Override
