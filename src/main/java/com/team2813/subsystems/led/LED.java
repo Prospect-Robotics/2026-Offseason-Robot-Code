@@ -8,9 +8,9 @@ import com.ctre.phoenix6.signals.RGBWColor;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class LED extends SubsystemBase{
-    private final int CANDLE_ID = 3;
-    private final int LED_START_INDEX = 8;
-    private final int LED_END_INDEX = 17;
+    private final int CANDLE_ID = 3; //change when we have the correct CANdle ID
+    private final int LED_START_INDEX = 8; // This should be correct, will need to test however
+    private final int LED_END_INDEX = 17; //This will need to be much higher, but how high is unknown untill we can test the LED strip
     private final CANdle candle = new CANdle(CANDLE_ID);
     private final SolidColor candleSolidColorControl = new SolidColor(LED_START_INDEX, LED_END_INDEX);
     private final RainbowAnimation candleRainbowColor = new RainbowAnimation(LED_START_INDEX, LED_END_INDEX);
