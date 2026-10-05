@@ -4,6 +4,8 @@ import static edu.wpi.first.units.Units.Kilograms;
 import static edu.wpi.first.units.Units.Meters;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.TalonFXSimState;
+import com.team2813.Robot;
 import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.measure.Angle;
@@ -35,7 +37,11 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
   // General stuff for the Elevator
   private final ElevatorConstants elevatorConstants;
   private final DoublePublisher[] motorRotationPublishers;
+  private final DoublePublisher[] motorVoltagePublishers;
+  private final DoublePublisher[] motorVelocityPublishers;
+  private final DoublePublisher[] motorSupplyCurrentPublishers;
   private final TalonFX[] motors;
+  private TalonFXSimState[] simMotors;
   private final NetworkTable elevatorNetworkTable;
 
   // General stuff for the Simulation
@@ -62,10 +68,19 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
             "Elevators/Elevator " + elevatorInstances);
 
     motorRotationPublishers = new DoublePublisher[motors.length];
+    motorVoltagePublishers = new DoublePublisher[motors.length];
+    motorVelocityPublishers = new DoublePublisher[motors.length];
+    motorSupplyCurrentPublishers = new DoublePublisher[motors.length];
 
-    for (int i = 0; i < motorRotationPublishers.length; i++) {
+    for (int i = 0; i < motors.length; i++) {
       motorRotationPublishers[i] =
           elevatorNetworkTable.getDoubleTopic("Motor " + i + " Rotation (rots)").publish();
+      motorVoltagePublishers[i] =
+          elevatorNetworkTable.getDoubleTopic("Motor " + i + " Voltage (volts)").publish();
+      motorVelocityPublishers[i] =
+          elevatorNetworkTable.getDoubleTopic("Motor " + i + " Velocity (rps)").publish();
+      motorSupplyCurrentPublishers[i] =
+          elevatorNetworkTable.getDoubleTopic("Motor " + i + " Current (amps)").publish();
     }
 
     // Simulation Set Up
@@ -98,6 +113,18 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
                 "Elevator " + elevatorInstances + " Ligament",
                 elevatorConstants.getMinElevatorHeight().in(Meters),
                 (elevatorConstants.getGravityApplicable()) ? 0 : 90));
+
+    if (Robot.isSimulation()) {
+      int i = 0;
+      simMotors = new TalonFXSimState[motors.length];
+      for (TalonFX motor : motors) {
+        simMotors[i] = motor.getSimState();
+
+        // TODO: Maybe update this with a battery sim later down the line.
+        // NOTE: This may need to be moved to simulation periodic if it doesn't currently.
+        simMotors[i].setSupplyVoltage(13);
+      }
+    }
   }
 
   @Override
@@ -113,7 +140,34 @@ public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
 
   @Override
   public void simulationPeriodic() {
-    // TODO: add necessary sim code here.
+    double sumOfVoltage = 0.0;
+    for (TalonFX motor : motors) {
+      sumOfVoltage += motor.getMotorVoltage().getValueAsDouble();
+    }
+    double averageMotorVoltage = sumOfVoltage / motors.length;
+
+    elevatorSim.setInputVoltage(averageMotorVoltage);
+    elevatorSim.update(0.02);
+
+    for (TalonFXSimState motorSim : simMotors) {
+      motorSim.setRawRotorPosition(
+          convertElevatorLinearMeasureToMotorRotation(elevatorSim.getPositionMeters()));
+      motorSim.setRotorVelocity(
+          convertElevatorLinearMeasureToMotorRotation(elevatorSim.getVelocityMetersPerSecond()));
+    }
+
+    elevatorMechanismLigament.setLength(elevatorSim.getPositionMeters());
+  }
+
+  /**
+   * Converts linear measures from the elevator (i.e. position, velocity) to motor angular values
+   *
+   * @param elevatorLinearValueMeters Value of the elevators positon (meters)/velocity (meters/sec)
+   * @return The value converted for the motor in the gearbox.
+   */
+  private double convertElevatorLinearMeasureToMotorRotation(double elevatorLinearValueMeters) {
+    return (elevatorLinearValueMeters / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters)))
+        * elevatorConstants.motorToElevatorGearing.getGearRatio();
   }
 
   /**
