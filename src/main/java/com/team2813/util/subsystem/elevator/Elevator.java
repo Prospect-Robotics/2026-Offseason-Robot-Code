@@ -20,15 +20,11 @@ import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 // TODO: Eventually figure out a way to set up motors in the code here.
 /**
  * A generic elevator that allows for resuing logic persistent across all types of elevators
  * (vertical and horizontal).
- *
- * @param <T> The type of the angle supplier used to set the elevator's positional setpoint. This
- *     could be an {@link Enum} that implements {@link Supplier}.
  */
 public class Elevator extends SubsystemBase {
 
@@ -72,7 +68,7 @@ public class Elevator extends SubsystemBase {
   private final TrapezoidProfile motionProfile;
   private static final double MOTION_PROFILING_DELTA_TIME = 0.02;
 
-  private Elevator(ElevatorBuilder<T> elevatorBuilder) {
+  private Elevator(ElevatorBuilder elevatorBuilder) {
     elevatorInstances++;
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
@@ -249,39 +245,34 @@ public class Elevator extends SubsystemBase {
         * elevatorConstants.motorToElevatorGearing.getGearRatio();
   }
 
-  /**
-   * Builder class to construct {@link Elevator} instances.
-   *
-   * @param <T> The type of the angle supplier used to set the elevator's positional setpoint. This
-   *     could be an {@link Enum} that implements {@link Supplier}.
-   */
-  public static class ElevatorBuilder<T extends Supplier<Angle>> {
+  /** Builder class to construct {@link Elevator} instances. */
+  public static class ElevatorBuilder {
     // All variables here are required to be non-null (filled out).
     private ElevatorConstants elevatorConstants;
     private TalonFX[] motors;
     private NetworkTable subsystemsNetworkTable;
 
-    public ElevatorBuilder<T> withElevatorConstants(ElevatorConstants elevatorConstants) {
+    public ElevatorBuilder withElevatorConstants(ElevatorConstants elevatorConstants) {
       this.elevatorConstants = elevatorConstants;
       return this;
     }
 
-    public ElevatorBuilder<T> withMotors(TalonFX... motors) {
+    public ElevatorBuilder withMotors(TalonFX... motors) {
       this.motors = motors;
       return this;
     }
 
-    public ElevatorBuilder<T> withNetworkTable(NetworkTable subsystemsNetworkTable) {
+    public ElevatorBuilder withNetworkTable(NetworkTable subsystemsNetworkTable) {
       this.subsystemsNetworkTable = subsystemsNetworkTable;
       return this;
     }
 
-    public Elevator<T> build() {
+    public Elevator build() {
       Objects.requireNonNull(elevatorConstants, "ElevatorConstants cannot be null.");
       Objects.requireNonNull(motors, "LeaderMotors cannot be null.");
       Objects.requireNonNull(subsystemsNetworkTable, "ElevatorNetworkTable cannot be null.");
 
-      return new Elevator<T>(this);
+      return new Elevator(this);
     }
   }
 }
