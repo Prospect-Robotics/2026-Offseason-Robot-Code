@@ -30,7 +30,7 @@ import java.util.function.Supplier;
  * @param <T> The type of the angle supplier used to set the elevator's positional setpoint. This
  *     could be an {@link Enum} that implements {@link Supplier}.
  */
-public class Elevator<T extends Supplier<Angle>> extends SubsystemBase {
+public class Elevator extends SubsystemBase {
 
   /**
    * How many instances of the elevator exist. Mainly used for automatic network table naming. There
