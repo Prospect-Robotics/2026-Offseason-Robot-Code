@@ -7,6 +7,12 @@
 
 package com.team2813;
 
+import static edu.wpi.first.units.Units.*;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+
+import com.team2813.util.GearRatio;
+import com.team2813.util.subsystem.elevator.ElevatorConstants;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -15,6 +21,19 @@ import edu.wpi.first.wpilibj.RobotBase;
  * (log replay from a file).
  */
 public final class Constants {
+
+  public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
+      new ElevatorConstants(
+          Inches.of(7),
+          Meters.of(0),
+          Inches.of(0.966),
+          new GearRatio(1, 8),
+          Pounds.of(25),
+          DCMotor.getKrakenX60(2),
+          true,
+          RotationsPerSecond.of(0),
+          RotationsPerSecondPerSecond.of(0));
+
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 

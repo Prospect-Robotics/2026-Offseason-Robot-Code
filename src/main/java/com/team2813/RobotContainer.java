@@ -7,6 +7,9 @@
 
 package com.team2813;
 
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.team2813.commands.DriveCommands;
 import com.team2813.generated.TunerConstants;
@@ -16,14 +19,17 @@ import com.team2813.subsystems.drive.GyroIOPigeon2;
 import com.team2813.subsystems.drive.ModuleIO;
 import com.team2813.subsystems.drive.ModuleIOSim;
 import com.team2813.subsystems.drive.ModuleIOTalonFX;
+import com.team2813.util.subsystem.elevator.Elevator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -36,6 +42,8 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
 
+  private final Elevator elevator;
+
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
 
@@ -44,6 +52,35 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    elevator =
+        new Elevator.ElevatorBuilder()
+            .withElevatorConstants(Constants.VERTICAL_ELEVATOR_CONSTANTS)
+            .withMotors( // TODO: Have a better way to pass motors.
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(20); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new MotorOutputConfigs()
+                                      .withInverted(InvertedValue.Clockwise_Positive));
+                          return motor;
+                        })
+                    .get(),
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(21); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new MotorOutputConfigs()
+                                      .withInverted(InvertedValue.Clockwise_Positive));
+                          return motor;
+                        })
+                    .get())
+            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems/Elevator"))
+            .build();
+
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
