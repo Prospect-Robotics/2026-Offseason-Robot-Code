@@ -146,7 +146,7 @@ public class Elevator extends SubsystemBase {
                   elevatorConstants.getMinElevatorHeight().in(Meters),
                   (elevatorConstants.getGravityApplicable()) ? 0 : 90));
 
-      SmartDashboard.putData(elevatorMechanism);
+      SmartDashboard.putData("Elevator " + elevatorInstances, elevatorMechanism);
 
       int i = 0;
       simMotors = new TalonFXSimState[motors.length];
