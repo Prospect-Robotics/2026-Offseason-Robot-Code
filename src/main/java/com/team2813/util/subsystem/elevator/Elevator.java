@@ -52,14 +52,14 @@ public class Elevator extends SubsystemBase {
   private MechanismRoot2d elevatorMechanismRoot;
   private MechanismLigament2d elevatorMechanismLigament;
 
-  private Angle currentMotorsSetpoint;
+  private Angle currentMotorsSetpoint = Rotations.of(0);
   private DoublePublisher currentMotorsSetpointPublisher;
   private final PositionVoltage motorPositionalControl = new PositionVoltage(0);
 
   // TODO: Maybe do away with motion profiling because motion magic is better oriented.
   // General stuff for Motion Profiling
-  private Angle motionProfilingRotationSetpoint;
-  private AngularVelocity motionProfilingVelocitySetpoint;
+  private Angle motionProfilingRotationSetpoint = Rotations.of(0);
+  private AngularVelocity motionProfilingVelocitySetpoint = RotationsPerSecond.of(0);
 
   private final DoublePublisher motionProfilingRotationSetpointPublisher;
   private final DoublePublisher motionProfilingVelocitySetpointPublisher;
@@ -153,6 +153,8 @@ public class Elevator extends SubsystemBase {
         // TODO: Maybe update this with a battery sim later down the line.
         // NOTE: This may need to be moved to simulation periodic if it doesn't currently.
         simMotors[i].setSupplyVoltage(13);
+        i++; // I forgot to increment i, so it would just assign all motorsims to index 0, and a
+        // null error would be thrown in sim.
       }
     }
   }
