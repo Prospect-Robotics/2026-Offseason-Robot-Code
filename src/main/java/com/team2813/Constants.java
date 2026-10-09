@@ -15,6 +15,9 @@ import edu.wpi.first.wpilibj.RobotBase;
  * (log replay from a file).
  */
 public final class Constants {
+
+  public static final int CANDLE_ID = 3; //change when we have the correct CANdle ID
+
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
@@ -28,4 +31,5 @@ public final class Constants {
     /** Replaying from a log file. */
     REPLAY
   }
+
 }
