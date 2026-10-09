@@ -1,4 +1,4 @@
-package com.team2813.util.subsystem.elevator;
+package com.team2813.util.elevator;
 
 import com.team2813.util.GearRatio;
 import edu.wpi.first.math.system.plant.DCMotor;

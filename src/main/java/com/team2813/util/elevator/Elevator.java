@@ -1,4 +1,4 @@
-package com.team2813.util.subsystem.elevator;
+package com.team2813.util.elevator;
 
 import static edu.wpi.first.units.Units.*;
 

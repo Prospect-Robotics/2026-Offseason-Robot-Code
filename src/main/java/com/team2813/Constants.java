@@ -11,7 +11,7 @@ import static edu.wpi.first.units.Units.*;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 import com.team2813.util.GearRatio;
-import com.team2813.util.subsystem.elevator.ElevatorConstants;
+import com.team2813.util.elevator.ElevatorConstants;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
 
