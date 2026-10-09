@@ -78,7 +78,7 @@ public class RobotContainer {
                           return motor;
                         })
                     .get())
-            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems/Elevator"))
+            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
             .build();
 
     switch (Constants.currentMode) {

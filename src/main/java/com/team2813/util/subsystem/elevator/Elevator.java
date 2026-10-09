@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
@@ -46,7 +47,7 @@ public class Elevator extends SubsystemBase {
   private final NetworkTable elevatorNetworkTable;
 
   // General stuff for the Simulation
-  private final ElevatorSim elevatorSim;
+  private ElevatorSim elevatorSim;
 
   private Mechanism2d elevatorMechanism;
   private MechanismRoot2d elevatorMechanismRoot;
@@ -113,38 +114,40 @@ public class Elevator extends SubsystemBase {
     currentMotorsSetpointPublisher =
         elevatorNetworkTable.getDoubleTopic("Current Motor Setpoint (rots)").publish();
 
-    // Simulation Set Up
-    elevatorSim =
-        new ElevatorSim(
-            elevatorConstants.getElevatorMotorGearbox(),
-            elevatorConstants.getMotorToElevatorGearing().getGearRatio(),
-            elevatorConstants.getCarriageWeight().in(Kilograms),
-            elevatorConstants.getPulleyRadius().in(Meters),
-            elevatorConstants.getMinElevatorHeight().in(Meters),
-            elevatorConstants.getMaxElevatorHeight().in(Meters),
-            elevatorConstants.getGravityApplicable(),
-            elevatorConstants.getMinElevatorHeight().in(Meters));
-
-    // Mechanism 2D (Simulation Visualization Set Up).
-    elevatorMechanism =
-        new Mechanism2d(
-            elevatorConstants.getMaxElevatorHeight().in(Meters) * 2,
-            elevatorConstants.getMaxElevatorHeight().in(Meters) * 2);
-
-    elevatorMechanismRoot =
-        elevatorMechanism.getRoot(
-            "Elevator " + elevatorInstances + " Root",
-            elevatorConstants.getMaxElevatorHeight().in(Meters),
-            elevatorConstants.getMaxElevatorHeight().in(Meters) * 0.5);
-
-    elevatorMechanismLigament =
-        elevatorMechanismRoot.append(
-            new MechanismLigament2d(
-                "Elevator " + elevatorInstances + " Ligament",
-                elevatorConstants.getMinElevatorHeight().in(Meters),
-                (elevatorConstants.getGravityApplicable()) ? 0 : 90));
-
     if (Robot.isSimulation()) {
+      // Simulation Set Up
+      elevatorSim =
+          new ElevatorSim(
+              elevatorConstants.getElevatorMotorGearbox(),
+              elevatorConstants.getMotorToElevatorGearing().getGearRatio(),
+              elevatorConstants.getCarriageWeight().in(Kilograms),
+              elevatorConstants.getPulleyRadius().in(Meters),
+              elevatorConstants.getMinElevatorHeight().in(Meters),
+              elevatorConstants.getMaxElevatorHeight().in(Meters),
+              elevatorConstants.getGravityApplicable(),
+              elevatorConstants.getMinElevatorHeight().in(Meters));
+
+      // Mechanism 2D (Simulation Visualization Set Up).
+      elevatorMechanism =
+          new Mechanism2d(
+              elevatorConstants.getMaxElevatorHeight().in(Meters) * 2,
+              elevatorConstants.getMaxElevatorHeight().in(Meters) * 2);
+
+      elevatorMechanismRoot =
+          elevatorMechanism.getRoot(
+              "Elevator " + elevatorInstances + " Root",
+              elevatorConstants.getMaxElevatorHeight().in(Meters),
+              elevatorConstants.getMaxElevatorHeight().in(Meters) * 0.5);
+
+      elevatorMechanismLigament =
+          elevatorMechanismRoot.append(
+              new MechanismLigament2d(
+                  "Elevator " + elevatorInstances + " Ligament",
+                  elevatorConstants.getMinElevatorHeight().in(Meters),
+                  (elevatorConstants.getGravityApplicable()) ? 0 : 90));
+
+      SmartDashboard.putData(elevatorMechanism);
+
       int i = 0;
       simMotors = new TalonFXSimState[motors.length];
       for (TalonFX motor : motors) {
