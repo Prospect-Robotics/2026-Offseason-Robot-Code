@@ -195,12 +195,12 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
 
-    controller.povUp().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
     controller
-        .povDown()
+        .povUp()
         .onTrue(
             elevator.moveToRotationMotionProfiled(
                 elevator.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
