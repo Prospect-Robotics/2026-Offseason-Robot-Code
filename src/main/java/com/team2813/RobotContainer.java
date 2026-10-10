@@ -7,6 +7,9 @@
 
 package com.team2813;
 
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Rotations;
+
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -166,6 +169,14 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
+
+    controller.povUp().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
+    controller
+        .povDown()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(

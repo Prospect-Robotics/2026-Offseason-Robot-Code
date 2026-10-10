@@ -12,6 +12,7 @@ import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
@@ -231,23 +232,33 @@ public class Elevator extends SubsystemBase {
 
     for (TalonFXSimState motorSim : simMotors) {
       motorSim.setRawRotorPosition(
-          convertElevatorLinearMeasureToMotorRotation(elevatorSim.getPositionMeters()));
+          convertElevatorLinearMeasureToMotorAngular(elevatorSim.getPositionMeters()));
       motorSim.setRotorVelocity(
-          convertElevatorLinearMeasureToMotorRotation(elevatorSim.getVelocityMetersPerSecond()));
+          convertElevatorLinearMeasureToMotorAngular(elevatorSim.getVelocityMetersPerSecond()));
     }
 
     elevatorMechanismLigament.setLength(elevatorSim.getPositionMeters());
   }
 
   /**
-   * Converts linear measures from the elevator (i.e. position, velocity) to motor angular values
+   * Converts linear measures from the elevator (i.e. position, velocity) to motor angular values.
    *
    * @param elevatorLinearValueMeters Value of the elevators positon (meters)/velocity (meters/sec)
-   * @return The value converted for the motor in the gearbox.
+   * @return The value converted for the motor in the gearbox (rots or rots/sec).
    */
-  private double convertElevatorLinearMeasureToMotorRotation(double elevatorLinearValueMeters) {
+  private double convertElevatorLinearMeasureToMotorAngular(double elevatorLinearValueMeters) {
     return (elevatorLinearValueMeters / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters)))
         * elevatorConstants.motorToElevatorGearing.getGearRatio();
+  }
+
+  /**
+   * Converts position from the elevator to motor rotation.
+   *
+   * @param elevatorLinearValue Value of the elevators positon (meters)/velocity (meters/sec)
+   * @return The value converted for the motor in the gearbox (rots or rots/sec).
+   */
+  public Angle convertElevatorDistanceToMotorPosition(Distance elevatorLinearValue) {
+    return Rotations.of(convertElevatorLinearMeasureToMotorAngular(elevatorLinearValue.in(Meters)));
   }
 
   /** Builder class to construct {@link Elevator} instances. */
