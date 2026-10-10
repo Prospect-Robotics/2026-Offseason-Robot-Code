@@ -11,6 +11,8 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Rotations;
 
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -65,8 +67,19 @@ public class RobotContainer {
                           motor
                               .getConfigurator()
                               .apply(
-                                  new MotorOutputConfigs()
-                                      .withInverted(InvertedValue.Clockwise_Positive));
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
                           return motor;
                         })
                     .get(),
@@ -76,8 +89,20 @@ public class RobotContainer {
                           motor
                               .getConfigurator()
                               .apply(
-                                  new MotorOutputConfigs()
-                                      .withInverted(InvertedValue.Clockwise_Positive));
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
+
                           return motor;
                         })
                     .get())
