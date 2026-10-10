@@ -25,7 +25,7 @@ public final class Constants {
   public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
       new ElevatorConstants(
           Inches.of(7),
-          Meters.of(0),
+          Inches.of(0),
           Inches.of(0.966),
           new GearRatio(1, 8),
           Pounds.of(25),
