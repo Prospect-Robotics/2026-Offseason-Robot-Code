@@ -13,10 +13,11 @@ public class GearRatio {
   private final GearRatioType gearRatioType;
 
   /**
-   * Constructs a gear ratio from the given input.
+   * Constructs a gear ratio from the given input. WARNING: Design uses the ratio of input:output
+   * for their gear ratios, but WPI uses output:input.
    *
-   * @param numberOfDrivingTeeth Number of teeth on the driving (input) gear.
    * @param numberOfDrivenTeeth Number of teeth on the driven (output) gear.
+   * @param numberOfDrivingTeeth Number of teeth on the driving (input) gear.
    */
   public GearRatio(int numberOfDrivenTeeth, int numberOfDrivingTeeth) {
     this.numberOfDrivenTeeth = numberOfDrivenTeeth;
