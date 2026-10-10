@@ -49,6 +49,7 @@ public class Elevator extends SubsystemBase {
 
   // General stuff for the Simulation
   private ElevatorSim elevatorSim;
+  private final DoublePublisher elevatorHeightPublisher;
 
   private Mechanism2d elevatorMechanism;
   private MechanismRoot2d elevatorMechanismRoot;
@@ -68,7 +69,6 @@ public class Elevator extends SubsystemBase {
 
   private final Timer motionProfilingTimer = new Timer();
   private final TrapezoidProfile motionProfile;
-  private static final double MOTION_PROFILING_DELTA_TIME = 0.02;
 
   private Elevator(ElevatorBuilder elevatorBuilder) {
     elevatorInstances++;
@@ -85,6 +85,8 @@ public class Elevator extends SubsystemBase {
     motorVoltagePublishers = new DoublePublisher[motors.length];
     motorVelocityPublishers = new DoublePublisher[motors.length];
     motorSupplyCurrentPublishers = new DoublePublisher[motors.length];
+
+    elevatorHeightPublisher = elevatorNetworkTable.getDoubleTopic("Elevator Height (in)").publish();
 
     motionProfilingRotationSetpointPublisher =
         elevatorNetworkTable
@@ -153,6 +155,7 @@ public class Elevator extends SubsystemBase {
       simMotors = new TalonFXSimState[motors.length];
       for (TalonFX motor : motors) {
         simMotors[i] = motor.getSimState();
+        //        simMotors[i].Orientation = ChassisReference.CounterClockwise_Positive;
 
         // TODO: Maybe update this with a battery sim later down the line.
         // NOTE: This may need to be moved to simulation periodic if it doesn't currently.
@@ -179,15 +182,17 @@ public class Elevator extends SubsystemBase {
     // TODO: Maybe run motion profiling for each motor individually? Will need to test in sim and
     // the real robot.
     return startRun(
-            motionProfilingTimer::restart,
             () -> {
+              motionProfilingTimer.restart();
               startingState.position = motors[0].getPosition().getValue().in(Units.Rotations);
               startingState.velocity =
                   motors[0].getVelocity().getValue().in(Units.RotationsPerSecond);
+            },
+            () -> {
 
               // Units of calculatedPosRots will be in rotations.
               TrapezoidProfile.State calculatedPosRots =
-                  motionProfile.calculate(MOTION_PROFILING_DELTA_TIME, startingState, endingState);
+                  motionProfile.calculate(motionProfilingTimer.get(), startingState, endingState);
 
               motionProfilingRotationSetpoint = Rotations.of(calculatedPosRots.position);
               motionProfilingVelocitySetpoint = RotationsPerSecond.of(calculatedPosRots.velocity);
@@ -210,7 +215,11 @@ public class Elevator extends SubsystemBase {
     int i = 0;
     for (TalonFX motor : motors) {
       // Log the position of each motor.
-      motorRotationPublishers[i++].accept(motor.getPosition().getValueAsDouble());
+      motorRotationPublishers[i].accept(motor.getPosition().getValueAsDouble());
+      motorVoltagePublishers[i].accept(motor.getMotorVoltage().getValueAsDouble());
+      motorVelocityPublishers[i].accept(motor.getVelocity().getValueAsDouble());
+      motorSupplyCurrentPublishers[i].accept(motor.getSupplyCurrent().getValueAsDouble());
+      i++;
     }
 
     currentMotorsSetpointPublisher.accept(motors[0].getPosition().getValueAsDouble());
@@ -230,6 +239,12 @@ public class Elevator extends SubsystemBase {
     elevatorSim.setInputVoltage(averageMotorVoltage);
     elevatorSim.update(0.02);
 
+    for (TalonFXSimState simMotor : simMotors) {
+      // TODO: Maybe update this with a battery sim later down the line.
+      // NOTE: This may need to be moved to simulation periodic if it doesn't currently.
+      simMotor.setSupplyVoltage(13);
+    }
+
     for (TalonFXSimState motorSim : simMotors) {
       motorSim.setRawRotorPosition(
           convertElevatorLinearMeasureToMotorAngular(elevatorSim.getPositionMeters()));
@@ -237,7 +252,16 @@ public class Elevator extends SubsystemBase {
           convertElevatorLinearMeasureToMotorAngular(elevatorSim.getVelocityMetersPerSecond()));
     }
 
+    elevatorHeightPublisher.accept(elevatorSim.getPositionMeters());
     elevatorMechanismLigament.setLength(elevatorSim.getPositionMeters());
+
+    // DIAGNOSTIC PRINT:
+    System.out.printf(
+        "V: %.2f | SimPos: %.3fm | TalonPos: %.2frots | Setpoint: %.2frots%n",
+        averageMotorVoltage,
+        elevatorSim.getPositionMeters(),
+        motors[0].getPosition().getValueAsDouble(),
+        motionProfilingRotationSetpoint.in(Rotations));
   }
 
   /**
