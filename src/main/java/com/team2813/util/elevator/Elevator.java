@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.team2813.Robot;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
@@ -155,7 +156,7 @@ public class Elevator extends SubsystemBase {
       simMotors = new TalonFXSimState[motors.length];
       for (TalonFX motor : motors) {
         simMotors[i] = motor.getSimState();
-        //        simMotors[i].Orientation = ChassisReference.CounterClockwise_Positive;
+        simMotors[i].Orientation = ChassisReference.Clockwise_Positive;
 
         // TODO: Maybe update this with a battery sim later down the line.
         // NOTE: This may need to be moved to simulation periodic if it doesn't currently.
@@ -173,7 +174,6 @@ public class Elevator extends SubsystemBase {
    * @return A command to be bound to a trigger
    */
   public Command moveToRotationMotionProfiled(Angle motorsSetpoint) {
-    currentMotorsSetpoint = motorsSetpoint;
 
     TrapezoidProfile.State startingState = new TrapezoidProfile.State();
     TrapezoidProfile.State endingState =
@@ -184,6 +184,8 @@ public class Elevator extends SubsystemBase {
     return startRun(
             () -> {
               motionProfilingTimer.restart();
+              currentMotorsSetpoint = motorsSetpoint;
+
               startingState.position = motors[0].getPosition().getValue().in(Units.Rotations);
               startingState.velocity =
                   motors[0].getVelocity().getValue().in(Units.RotationsPerSecond);
@@ -254,14 +256,6 @@ public class Elevator extends SubsystemBase {
 
     elevatorHeightPublisher.accept(elevatorSim.getPositionMeters());
     elevatorMechanismLigament.setLength(elevatorSim.getPositionMeters());
-
-    // DIAGNOSTIC PRINT:
-    System.out.printf(
-        "V: %.2f | SimPos: %.3fm | TalonPos: %.2frots | Setpoint: %.2frots%n",
-        averageMotorVoltage,
-        elevatorSim.getPositionMeters(),
-        motors[0].getPosition().getValueAsDouble(),
-        motionProfilingRotationSetpoint.in(Rotations));
   }
 
   /**
