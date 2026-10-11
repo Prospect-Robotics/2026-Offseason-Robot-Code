@@ -148,7 +148,7 @@ public class Elevator extends SubsystemBase {
               new MechanismLigament2d(
                   "Elevator " + elevatorInstances + " Ligament",
                   elevatorConstants.getMinElevatorHeight().in(Meters),
-                  (elevatorConstants.getGravityApplicable()) ? 0 : 90));
+                  (elevatorConstants.getGravityApplicable()) ? 90 : 0));
 
       SmartDashboard.putData("Elevator " + elevatorInstances, elevatorMechanism);
 

@@ -31,8 +31,8 @@ public final class Constants {
           Pounds.of(25),
           DCMotor.getKrakenX60(2),
           true,
-          RotationsPerSecond.of(0.5),
-          RotationsPerSecondPerSecond.of(0.5));
+          RotationsPerSecond.of(3),
+          RotationsPerSecondPerSecond.of(3));
 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
