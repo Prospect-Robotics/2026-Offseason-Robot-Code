@@ -4,7 +4,6 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.team2813.Constants;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 
@@ -21,20 +20,20 @@ public class ShooterIOReal implements ShooterIO {
   private AngularVelocity upperRightShooterSetpoint = RotationsPerSecond.of(0);
 
   public ShooterIOReal() {
-    upperRightShooterMotor = new TalonFX(Constants.UPPER_RIGHT_SHOOTER_MOTOR_ID);
+    upperRightShooterMotor = new TalonFX(ShooterConstants.UPPER_RIGHT_SHOOTER_MOTOR_ID);
     upperRightShooterMotor
         .getConfigurator()
         .apply(ShooterConstants.UPPER_RIGHT_SHOOTER_MOTOR_CONFIG);
 
-    lowerRightShooterMotor = new TalonFX(Constants.LOWER_RIGHT_SHOOTER_MOTOR_ID);
+    lowerRightShooterMotor = new TalonFX(ShooterConstants.LOWER_RIGHT_SHOOTER_MOTOR_ID);
     lowerRightShooterMotor
         .getConfigurator()
         .apply(ShooterConstants.LOWER_RIGHT_SHOOTER_MOTOR_CONFIG);
 
-    upperLeftShooterMotor = new TalonFX(Constants.UPPER_LEFT_SHOOTER_MOTOR_ID);
+    upperLeftShooterMotor = new TalonFX(ShooterConstants.UPPER_LEFT_SHOOTER_MOTOR_ID);
     upperLeftShooterMotor.getConfigurator().apply(ShooterConstants.UPPER_LEFT_SHOOTER_MOTOR_CONFIG);
 
-    lowerLeftShooterMotor = new TalonFX(Constants.LOWER_LEFT_SHOOTER_MOTOR_ID);
+    lowerLeftShooterMotor = new TalonFX(ShooterConstants.LOWER_LEFT_SHOOTER_MOTOR_ID);
     lowerLeftShooterMotor.getConfigurator().apply(ShooterConstants.LOWER_LEFT_SHOOTER_MOTOR_CONFIG);
 
     shooterVelocityControl = new VelocityVoltage(RotationsPerSecond.of(0));

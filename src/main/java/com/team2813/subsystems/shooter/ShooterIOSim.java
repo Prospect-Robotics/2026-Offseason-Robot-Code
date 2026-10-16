@@ -5,7 +5,6 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.TalonFXSimState;
-import com.team2813.Constants;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -32,23 +31,23 @@ public class ShooterIOSim implements ShooterIO {
   private AngularVelocity upperRightShooterSetpoint = RotationsPerSecond.of(0);
 
   public ShooterIOSim() {
-    upperRightShooterMotor = new TalonFX(Constants.UPPER_RIGHT_SHOOTER_MOTOR_ID);
+    upperRightShooterMotor = new TalonFX(ShooterConstants.UPPER_RIGHT_SHOOTER_MOTOR_ID);
     upperRightShooterMotor
         .getConfigurator()
         .apply(ShooterConstants.UPPER_RIGHT_SHOOTER_MOTOR_CONFIG);
     upperRightShooterSimState = upperRightShooterMotor.getSimState();
 
-    lowerRightShooterMotor = new TalonFX(Constants.LOWER_RIGHT_SHOOTER_MOTOR_ID);
+    lowerRightShooterMotor = new TalonFX(ShooterConstants.LOWER_RIGHT_SHOOTER_MOTOR_ID);
     lowerRightShooterMotor
         .getConfigurator()
         .apply(ShooterConstants.LOWER_RIGHT_SHOOTER_MOTOR_CONFIG);
     lowerRightShooterSimState = lowerRightShooterMotor.getSimState();
 
-    upperLeftShooterMotor = new TalonFX(Constants.UPPER_LEFT_SHOOTER_MOTOR_ID);
+    upperLeftShooterMotor = new TalonFX(ShooterConstants.UPPER_LEFT_SHOOTER_MOTOR_ID);
     upperLeftShooterMotor.getConfigurator().apply(ShooterConstants.UPPER_LEFT_SHOOTER_MOTOR_CONFIG);
     upperLeftShooterSimState = upperLeftShooterMotor.getSimState();
 
-    lowerLeftShooterMotor = new TalonFX(Constants.LOWER_LEFT_SHOOTER_MOTOR_ID);
+    lowerLeftShooterMotor = new TalonFX(ShooterConstants.LOWER_LEFT_SHOOTER_MOTOR_ID);
     lowerLeftShooterMotor.getConfigurator().apply(ShooterConstants.LOWER_LEFT_SHOOTER_MOTOR_CONFIG);
     lowerLeftShooterSimState = lowerLeftShooterMotor.getSimState();
 
@@ -113,7 +112,7 @@ public class ShooterIOSim implements ShooterIO {
 
   public void updateSimulation() {
     // Update physics simulations every 20ms (like the actual bot).
-    shooterSim.update(Constants.SIM_TIME_PERIOD);
+    shooterSim.update(0.02);
 
     upperRightShooterSimState.setSupplyVoltage(Volts.of(12));
     lowerRightShooterSimState.setSupplyVoltage(Volts.of(12));

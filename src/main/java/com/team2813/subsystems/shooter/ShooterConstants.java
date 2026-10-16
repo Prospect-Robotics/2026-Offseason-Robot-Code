@@ -15,6 +15,11 @@ import edu.wpi.first.wpilibj.Preferences;
 
 public class ShooterConstants {
 
+  public static final int UPPER_RIGHT_SHOOTER_MOTOR_ID = 24;
+  public static final int LOWER_RIGHT_SHOOTER_MOTOR_ID = 25;
+  public static final int UPPER_LEFT_SHOOTER_MOTOR_ID = 26;
+  public static final int LOWER_LEFT_SHOOTER_MOTOR_ID = 27;
+
   public static final String SHOOTER_TRENCH_SHOOT_PREFERENCE_NT =
       "Shooter/SHOOTER_TRENCH_SHOOT_VELOCITY_RPS";
   public static final String SHOOTER_HUB_SHOOT_PREFERENCE_NT =
