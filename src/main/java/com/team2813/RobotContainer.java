@@ -48,6 +48,7 @@ public class RobotContainer {
   private final Drive drive;
 
   private final Elevator elevator;
+  private final Elevator shotblocker;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -103,6 +104,35 @@ public class RobotContainer {
                                               .withKA(0)
                                               .withKG(0)));
 
+                          return motor;
+                        })
+                    .get())
+            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
+            .build();
+
+    shotblocker =
+        new Elevator.ElevatorBuilder()
+            .withElevatorConstants(Constants.HORIZONTAL_SHOTBLOCKER_CONSTANTS)
+            .withMotors(
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(22); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
                           return motor;
                         })
                     .get())
@@ -201,6 +231,13 @@ public class RobotContainer {
             elevator.moveToRotationMotionProfiled(
                 elevator.convertElevatorDistanceToMotorPosition(Inches.of(7))));
     controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
+
+    controller
+        .povLeft()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
+    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
