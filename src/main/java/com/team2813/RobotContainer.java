@@ -7,6 +7,14 @@
 
 package com.team2813;
 
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Rotations;
+
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.team2813.commands.DriveCommands;
 import com.team2813.generated.TunerConstants;
@@ -16,14 +24,17 @@ import com.team2813.subsystems.drive.GyroIOPigeon2;
 import com.team2813.subsystems.drive.ModuleIO;
 import com.team2813.subsystems.drive.ModuleIOSim;
 import com.team2813.subsystems.drive.ModuleIOTalonFX;
+import com.team2813.util.elevator.Elevator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -36,6 +47,9 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
 
+  private final Elevator elevator;
+  private final Elevator shotblocker;
+
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
 
@@ -44,6 +58,87 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    elevator =
+        new Elevator.ElevatorBuilder()
+            .withElevatorConstants(Constants.VERTICAL_ELEVATOR_CONSTANTS)
+            .withMotors( // TODO: Have a better way to pass motors.
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(20); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
+                          return motor;
+                        })
+                    .get(),
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(21); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
+
+                          return motor;
+                        })
+                    .get())
+            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
+            .build();
+
+    shotblocker =
+        new Elevator.ElevatorBuilder()
+            .withElevatorConstants(Constants.HORIZONTAL_SHOTBLOCKER_CONSTANTS)
+            .withMotors(
+                ((Supplier<TalonFX>)
+                        () -> {
+                          var motor = new TalonFX(22); // TODO: Change CAN ID
+                          motor
+                              .getConfigurator()
+                              .apply(
+                                  new TalonFXConfiguration()
+                                      .withMotorOutput(
+                                          new MotorOutputConfigs()
+                                              .withInverted(InvertedValue.Clockwise_Positive))
+                                      .withSlot0(
+                                          new Slot0Configs()
+                                              .withKP(1)
+                                              .withKI(0)
+                                              .withKD(0)
+                                              .withKS(0)
+                                              .withKV(0)
+                                              .withKA(0)
+                                              .withKG(0)));
+                          return motor;
+                        })
+                    .get())
+            .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
+            .build();
+
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -129,6 +224,21 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
+
+    controller
+        .povUp()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
+
+    controller
+        .povLeft()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
+    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
+
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(

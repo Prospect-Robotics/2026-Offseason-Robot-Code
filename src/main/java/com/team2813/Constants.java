@@ -7,6 +7,12 @@
 
 package com.team2813;
 
+import static edu.wpi.first.units.Units.*;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+
+import com.team2813.util.GearRatio;
+import com.team2813.util.elevator.ElevatorConstants;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -15,6 +21,31 @@ import edu.wpi.first.wpilibj.RobotBase;
  * (log replay from a file).
  */
 public final class Constants {
+
+  public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
+      new ElevatorConstants(
+          Inches.of(7),
+          Inches.of(0),
+          Inches.of(0.966),
+          new GearRatio(8, 1),
+          Pounds.of(25),
+          DCMotor.getKrakenX60(2),
+          true,
+          RotationsPerSecond.of(3),
+          RotationsPerSecondPerSecond.of(3));
+
+  public static final ElevatorConstants HORIZONTAL_SHOTBLOCKER_CONSTANTS =
+      new ElevatorConstants(
+          Inches.of(12.25),
+          Inches.of(0),
+          Inches.of(0.564),
+          new GearRatio(42, 12),
+          Pounds.of(7),
+          DCMotor.getKrakenX44(1),
+          false,
+          RotationsPerSecond.of(3),
+          RotationsPerSecondPerSecond.of(3));
+
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
