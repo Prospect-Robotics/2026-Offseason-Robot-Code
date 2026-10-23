@@ -16,7 +16,14 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class Constants {
 
-  public static final int CANDLE_ID = 3; //change when we have the correct CANdle ID
+  public static final int CANDLE_ID = 3; // TODO: change when we have the correct CANdle ID
+
+  public static final int MAIN_SHOOTER_MOTOR_ID =
+      1; // TODO: change when we have the correct Shooter ID
+  public static final int FOLLOWER_SHOOTER_MOTOR_ID =
+      2; // TODO: change when we have the correct Shooter ID
+
+  public static final double SIM_TIME_PERIOD = 0.02; // TODO: change b/c its wrong
 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
@@ -31,5 +38,4 @@ public final class Constants {
     /** Replaying from a log file. */
     REPLAY
   }
-
 }
