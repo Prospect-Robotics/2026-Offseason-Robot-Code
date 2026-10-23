@@ -140,8 +140,10 @@ public class Elevator extends SubsystemBase {
       elevatorMechanismRoot =
           elevatorMechanism.getRoot(
               "Elevator " + elevatorInstances + " Root",
-              elevatorConstants.getMaxElevatorHeight().in(Meters),
-              elevatorConstants.getMaxElevatorHeight().in(Meters) * 0.5);
+              elevatorConstants.getMaxElevatorHeight().in(Meters)
+                  * ((elevatorConstants.getGravityApplicable()) ? 1 : 0.5),
+              elevatorConstants.getMaxElevatorHeight().in(Meters)
+                  * ((elevatorConstants.getGravityApplicable()) ? 0.5 : 1));
 
       elevatorMechanismLigament =
           elevatorMechanismRoot.append(
