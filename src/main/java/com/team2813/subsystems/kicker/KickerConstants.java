@@ -15,7 +15,7 @@ class KickerConstants {
   static final String SHOOT_PREFERENCE_NT = "Kicker/SHOOT_VOLTAGE";
   static final String OUTTAKE_VOLTAGE_PREFERENCE_NT = "Kicker/OUTTAKE_VOLTAGE";
 
-  static final int KICKER_MOTOR_ID = 12;
+  static final int KICKER_MOTOR_ID = 15;
 
   static final TalonFXConfiguration KICKER_MOTOR_CONFIG =
       new TalonFXConfiguration()
