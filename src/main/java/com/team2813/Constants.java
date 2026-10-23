@@ -16,7 +16,7 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class Constants {
 
-  public static final int CANDLE_ID = 3; // TODO: change when we have the correct CANdle ID
+  public static final int CANDLE_ID = 14;
 
   public static final int MAIN_SHOOTER_MOTOR_ID =
       1; // TODO: change when we have the correct Shooter ID

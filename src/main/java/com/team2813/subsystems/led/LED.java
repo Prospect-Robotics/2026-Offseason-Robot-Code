@@ -6,19 +6,16 @@ import com.ctre.phoenix6.controls.RainbowAnimation;
 import com.ctre.phoenix6.controls.SolidColor;
 import com.ctre.phoenix6.hardware.CANdle;
 import com.ctre.phoenix6.signals.RGBWColor;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class LED extends SubsystemBase {
 
-  public LED() {
-
-  }
+  public LED() {}
 
   private final int LED_START_INDEX = 0; // This should be correct, will need to test however
-  private final int LED_END_INDEX =7; // This will need to be much higher, but how high is unknown untill we can test the LED
+  private final int LED_END_INDEX = 7; // This will need to be much higher, but how high is unknown untill we can test the LED
   // strip
   private final CANdle candle = new CANdle(CANDLE_ID);
   private final SolidColor candleSolidColorControl = new SolidColor(LED_START_INDEX, LED_END_INDEX);
@@ -37,5 +34,17 @@ public class LED extends SubsystemBase {
   public void setColorRainbow() {
     // set the color of the leds to be rainbow
     candle.setControl(candleRainbowColor);
+  }
+
+  public Command setColorRainbowCommand() {
+    return Commands.runOnce(() -> setColorRainbow(), this);
+  }
+
+  public void turnOff(){
+    setColorAll(0, 0, 0);
+  }
+
+  public Command turnOffCommand() {
+    return Commands.runOnce(() -> turnOff());
   }
 }

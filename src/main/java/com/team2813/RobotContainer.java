@@ -17,7 +17,6 @@ import com.team2813.subsystems.drive.ModuleIO;
 import com.team2813.subsystems.drive.ModuleIOSim;
 import com.team2813.subsystems.drive.ModuleIOTalonFX;
 import com.team2813.subsystems.led.LED;
-
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -143,12 +142,13 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
-    controller
-        .y()
-        .onTrue(
-            led.setColorAllCommand(255, 1, 0));
+    //Commands for the LED controls. //TODO: CHANGE THESE BUTTONS! with these controls the robot will NOT function
+    controller.y().onTrue(led.setColorAllCommand(0, 252, 252));
+    controller.x().onTrue(led.setColorRainbowCommand());
+    controller.a().onTrue(led.turnOffCommand());
 
     // Lock to 0° when A button is held
+    /* 
     controller
         .a()
         .whileTrue(
@@ -157,9 +157,9 @@ public class RobotContainer {
                 () -> -controller.getLeftY(),
                 () -> -controller.getLeftX(),
                 () -> Rotation2d.kZero));
-
+*/
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    //controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when B button is pressed
     controller
