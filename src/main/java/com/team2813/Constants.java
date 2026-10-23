@@ -42,7 +42,7 @@ public final class Constants {
           new GearRatio(42, 12),
           Pounds.of(7),
           DCMotor.getKrakenX44(1),
-          true,
+          false,
           RotationsPerSecond.of(3),
           RotationsPerSecondPerSecond.of(3));
 
