@@ -10,6 +10,7 @@ package com.team2813;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Rotations;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -34,7 +35,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import java.util.function.Supplier;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -58,84 +58,56 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+
+    // Elevator Motor
+    final TalonFXConfiguration ELEVATOR_MOTOR_CONFIGURATION =
+        new TalonFXConfiguration()
+            .withMotorOutput(
+                new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
+            .withSlot0(
+                new Slot0Configs()
+                    .withKP(1)
+                    .withKI(0)
+                    .withKD(0)
+                    .withKS(0)
+                    .withKV(0)
+                    .withKA(0)
+                    .withKG(0.5));
+
+    TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
+    topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
+    TalonFX bottomElevatorMotor = new TalonFX(19, new CANBus("mech"));
+    bottomElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
+
+    // Shotblocker Motor
+    final TalonFXConfiguration SHOTBLOCKER_MOTOR_CONFIGURATION =
+        new TalonFXConfiguration()
+            .withMotorOutput(
+                new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
+            .withSlot0(
+                new Slot0Configs()
+                    .withKP(1)
+                    .withKI(0)
+                    .withKD(0)
+                    .withKS(0)
+                    .withKV(0)
+                    .withKA(0)
+                    .withKG(0));
+
+    TalonFX shotblockerMotor = new TalonFX(20, new CANBus("mech"));
+    shotblockerMotor.getConfigurator().apply(SHOTBLOCKER_MOTOR_CONFIGURATION);
+
     elevator =
         new Elevator.ElevatorBuilder()
             .withElevatorConstants(Constants.VERTICAL_ELEVATOR_CONSTANTS)
-            .withMotors( // TODO: Have a better way to pass motors.
-                ((Supplier<TalonFX>)
-                        () -> {
-                          var motor = new TalonFX(20); // TODO: Change CAN ID
-                          motor
-                              .getConfigurator()
-                              .apply(
-                                  new TalonFXConfiguration()
-                                      .withMotorOutput(
-                                          new MotorOutputConfigs()
-                                              .withInverted(InvertedValue.Clockwise_Positive))
-                                      .withSlot0(
-                                          new Slot0Configs()
-                                              .withKP(1)
-                                              .withKI(0)
-                                              .withKD(0)
-                                              .withKS(0)
-                                              .withKV(0)
-                                              .withKA(0)
-                                              .withKG(0)));
-                          return motor;
-                        })
-                    .get(),
-                ((Supplier<TalonFX>)
-                        () -> {
-                          var motor = new TalonFX(21); // TODO: Change CAN ID
-                          motor
-                              .getConfigurator()
-                              .apply(
-                                  new TalonFXConfiguration()
-                                      .withMotorOutput(
-                                          new MotorOutputConfigs()
-                                              .withInverted(InvertedValue.Clockwise_Positive))
-                                      .withSlot0(
-                                          new Slot0Configs()
-                                              .withKP(1)
-                                              .withKI(0)
-                                              .withKD(0)
-                                              .withKS(0)
-                                              .withKV(0)
-                                              .withKA(0)
-                                              .withKG(0)));
-
-                          return motor;
-                        })
-                    .get())
+            .withMotors(topElevatorMotor, bottomElevatorMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
             .build();
 
     shotblocker =
         new Elevator.ElevatorBuilder()
             .withElevatorConstants(Constants.HORIZONTAL_SHOTBLOCKER_CONSTANTS)
-            .withMotors(
-                ((Supplier<TalonFX>)
-                        () -> {
-                          var motor = new TalonFX(22); // TODO: Change CAN ID
-                          motor
-                              .getConfigurator()
-                              .apply(
-                                  new TalonFXConfiguration()
-                                      .withMotorOutput(
-                                          new MotorOutputConfigs()
-                                              .withInverted(InvertedValue.Clockwise_Positive))
-                                      .withSlot0(
-                                          new Slot0Configs()
-                                              .withKP(1)
-                                              .withKI(0)
-                                              .withKD(0)
-                                              .withKS(0)
-                                              .withKV(0)
-                                              .withKA(0)
-                                              .withKG(0)));
-                          return motor;
-                        })
-                    .get())
+            .withMotors(shotblockerMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
             .build();
 
@@ -280,4 +252,13 @@ public class RobotContainer {
   public Command getAutonomousCommand() {
     return autoChooser.get();
   }
+
+  // TODO: consider implementing this method if the constructor gets too messy.
+  //  /**
+  //   * Used to configure all of the {@code util.elevator.Elevator} instances.
+  //   * Done so the not put too much code in the {@code RobotContainer} constructor.
+  //   */
+  //  public void configElevators() {
+  //
+  //  }
 }
