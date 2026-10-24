@@ -10,6 +10,7 @@ package com.team2813;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Rotations;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -64,7 +65,7 @@ public class RobotContainer {
             .withMotors( // TODO: Have a better way to pass motors.
                 ((Supplier<TalonFX>)
                         () -> {
-                          var motor = new TalonFX(20); // TODO: Change CAN ID
+                          var motor = new TalonFX(18, new CANBus("mech")); // TODO: Change CAN ID
                           motor
                               .getConfigurator()
                               .apply(
@@ -80,13 +81,13 @@ public class RobotContainer {
                                               .withKS(0)
                                               .withKV(0)
                                               .withKA(0)
-                                              .withKG(0)));
+                                              .withKG(0.5)));
                           return motor;
                         })
                     .get(),
                 ((Supplier<TalonFX>)
                         () -> {
-                          var motor = new TalonFX(21); // TODO: Change CAN ID
+                          var motor = new TalonFX(19, new CANBus("mech")); // TODO: Change CAN ID
                           motor
                               .getConfigurator()
                               .apply(
@@ -96,13 +97,13 @@ public class RobotContainer {
                                               .withInverted(InvertedValue.Clockwise_Positive))
                                       .withSlot0(
                                           new Slot0Configs()
-                                              .withKP(1)
+                                              .withKP(0)
                                               .withKI(0)
                                               .withKD(0)
                                               .withKS(0)
                                               .withKV(0)
                                               .withKA(0)
-                                              .withKG(0)));
+                                              .withKG(0.5)));
 
                           return motor;
                         })
