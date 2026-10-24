@@ -66,13 +66,13 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(1)
+                    .withKP(0)
                     .withKI(0)
                     .withKD(0)
-                    .withKS(0)
-                    .withKV(0)
+                    .withKS(0.04)
+                    .withKV(0.5)
                     .withKA(0)
-                    .withKG(0.5));
+                    .withKG(0.22));
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -86,7 +86,7 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(1)
+                    .withKP(0)
                     .withKI(0)
                     .withKD(0)
                     .withKS(0)
