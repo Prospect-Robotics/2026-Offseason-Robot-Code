@@ -65,7 +65,7 @@ public class RobotContainer {
             .withMotors( // TODO: Have a better way to pass motors.
                 ((Supplier<TalonFX>)
                         () -> {
-                          var motor = new TalonFX(18, new CANBus("mech")); // TODO: Change CAN ID
+                          var motor = new TalonFX(18, new CANBus("mech"));
                           motor
                               .getConfigurator()
                               .apply(
@@ -87,7 +87,7 @@ public class RobotContainer {
                     .get(),
                 ((Supplier<TalonFX>)
                         () -> {
-                          var motor = new TalonFX(19, new CANBus("mech")); // TODO: Change CAN ID
+                          var motor = new TalonFX(19, new CANBus("mech"));
                           motor
                               .getConfigurator()
                               .apply(
@@ -117,7 +117,7 @@ public class RobotContainer {
             .withMotors(
                 ((Supplier<TalonFX>)
                         () -> {
-                          var motor = new TalonFX(22); // TODO: Change CAN ID
+                          var motor = new TalonFX(20, new CANBus("mech"));
                           motor
                               .getConfigurator()
                               .apply(
