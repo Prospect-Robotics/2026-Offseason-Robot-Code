@@ -56,7 +56,9 @@ public class RobotContainer {
   private final Kicker kicker;
 
   // Controller
-  private final CommandXboxController controller = new CommandXboxController(0);
+  private final CommandXboxController driverController = new CommandXboxController(0);
+  private final CommandXboxController operatorController = new CommandXboxController(1);
+  private final CommandXboxController devController = new CommandXboxController(5);
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -204,49 +206,30 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-
-    controller
-        .povUp()
-        .onTrue(
-            elevator.moveToRotationMotionProfiled(
-                elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))));
-    controller
-        .povLeft()
-        .onTrue(
-            elevator.moveToRotationMotionProfiled(
-                elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
-    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
-
-    //    controller
-    //        .povLeft()
-    //        .onTrue(
-    //            shotblocker.moveToRotationMotionProfiled(
-    //                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
-    //    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
-
+    // NOTE: Driver Controls Start
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
-            () -> -controller.getLeftY(),
-            () -> -controller.getLeftX(),
-            () -> -controller.getRightX()));
+            () -> -driverController.getLeftY(),
+            () -> -driverController.getLeftX(),
+            () -> -driverController.getRightX()));
 
     // Lock to 0° when A button is held
-    controller
+    driverController
         .a()
         .whileTrue(
             DriveCommands.joystickDriveAtAngle(
                 drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
+                () -> -driverController.getLeftY(),
+                () -> -driverController.getLeftX(),
                 () -> Rotation2d.kZero));
 
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    driverController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    // Reset gyro to 0° when B button is pressed
-    controller
+    // Reset gyro to 0°when B button is pressed
+    driverController
         .b()
         .onTrue(
             Commands.runOnce(
@@ -255,8 +238,36 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
-    controller.rightBumper().whileTrue(kicker.shootCommand());
+
+    driverController
+        .rightBumper()
+        .onTrue(
+            Commands.sequence(
+                elevator.moveToRotationMotionProfiled(
+                    elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
+                shotblocker.moveToRotationMotionProfiled(
+                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))));
+    // NOTE: Driver Controls End
+
+    // NOTE: Operator Controls Start
     // Don't bind kicker outtake because both can damage C-lion electronics
+    driverController.rightBumper().whileTrue(kicker.shootCommand());
+
+    // NOTE: Operator Controls End
+
+    // NOTE: Dev Controls Start
+    devController
+        .povUp()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))));
+    devController
+        .povLeft()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
+    devController.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
+    // NOTE: Dev Controls End
   }
 
   /**
