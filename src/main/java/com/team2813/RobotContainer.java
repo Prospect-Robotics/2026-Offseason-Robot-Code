@@ -269,15 +269,15 @@ public class RobotContainer {
     devController.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
 
     devController
-      .rightBumper()
-      .onTrue(
-        shotblocker.moveToRotationMotionProfiled(
-          shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
+        .rightBumper()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
     devController
-      .povRight()
-      .onTrue(
-        shotblocker.moveToRotationMotionProfiled(
-          shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+        .povRight()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
     devController.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // NOTE: Dev Controls End
