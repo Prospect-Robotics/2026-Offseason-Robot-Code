@@ -25,6 +25,10 @@ import com.team2813.subsystems.drive.GyroIOPigeon2;
 import com.team2813.subsystems.drive.ModuleIO;
 import com.team2813.subsystems.drive.ModuleIOSim;
 import com.team2813.subsystems.drive.ModuleIOTalonFX;
+import com.team2813.subsystems.kicker.Kicker;
+import com.team2813.subsystems.kicker.KickerIO;
+import com.team2813.subsystems.kicker.KickerIOReal;
+import com.team2813.subsystems.kicker.KickerIOSim;
 import com.team2813.util.elevator.Elevator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -49,6 +53,7 @@ public class RobotContainer {
 
   private final Elevator elevator;
   private final Elevator shotblocker;
+  private final Kicker kicker;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -123,6 +128,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+        kicker = new Kicker(new KickerIOReal());
 
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
@@ -152,6 +158,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        kicker = new Kicker(new KickerIOSim());
         break;
 
       default:
@@ -163,6 +170,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+        kicker = new Kicker(new KickerIO() {});
         break;
     }
 
@@ -247,6 +255,8 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
+    controller.rightBumper().whileTrue(kicker.shootCommand());
+    // Don't bind kicker outtake because both can damage C-lion electronics
   }
 
   /**
