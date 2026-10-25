@@ -222,6 +222,11 @@ public class RobotContainer {
         .onTrue(
             shotblocker.moveToRotationMotionProfiled(
                 shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
+    controller
+      .povRight()
+      .onTrue(
+        shotblocker.moveToRotationMotionProfiled(
+          shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
     controller.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // Default command, normal field-relative drive
