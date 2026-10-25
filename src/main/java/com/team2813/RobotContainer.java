@@ -91,12 +91,12 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(0)
+                    .withKP(0.6)
                     .withKI(0)
                     .withKD(0)
-                    .withKS(0)
-                    .withKV(0)
-                    .withKA(0)
+                    .withKS(0.343)
+                    .withKV(0.15) // 18 slightly too high
+                    .withKA(0.1)
                     .withKG(0));
 
     TalonFX shotblockerMotor = new TalonFX(20, new CANBus("mech"));
@@ -217,12 +217,17 @@ public class RobotContainer {
                 elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
     controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
 
-    //    controller
-    //        .povLeft()
-    //        .onTrue(
-    //            shotblocker.moveToRotationMotionProfiled(
-    //                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
-    //    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
+    controller
+        .rightBumper()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
+    controller
+      .povRight()
+      .onTrue(
+        shotblocker.moveToRotationMotionProfiled(
+          shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+    controller.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
