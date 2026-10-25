@@ -77,6 +77,10 @@ public class Elevator extends SubsystemBase {
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.motors = elevatorBuilder.motors;
 
+    for (TalonFX motor : motors) {
+      motor.setPosition(Rotations.zero());
+    }
+
     // Logging Set Up
     this.elevatorNetworkTable =
         elevatorBuilder.subsystemsNetworkTable.getSubTable(
@@ -198,6 +202,7 @@ public class Elevator extends SubsystemBase {
               TrapezoidProfile.State calculatedPosRots =
                   motionProfile.calculate(motionProfilingTimer.get(), startingState, endingState);
 
+              // Logging
               motionProfilingRotationSetpoint = Rotations.of(calculatedPosRots.position);
               motionProfilingVelocitySetpoint = RotationsPerSecond.of(calculatedPosRots.velocity);
 
@@ -267,7 +272,8 @@ public class Elevator extends SubsystemBase {
    * @return The value converted for the motor in the gearbox (rots or rots/sec).
    */
   private double convertElevatorLinearMeasureToMotorAngular(double elevatorLinearValueMeters) {
-    return (elevatorLinearValueMeters / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters)))
+    return (elevatorLinearValueMeters
+            / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters))) // Pulley rotations
         * elevatorConstants.motorToElevatorGearing.getGearRatio();
   }
 

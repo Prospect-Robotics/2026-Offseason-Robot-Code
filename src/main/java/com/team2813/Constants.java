@@ -24,15 +24,15 @@ public final class Constants {
 
   public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
       new ElevatorConstants(
-          Inches.of(7),
+          Inches.of(6.75),
           Inches.of(0),
-          Inches.of(0.966),
+          Inches.of(0.876),
           new GearRatio(8, 1),
           Pounds.of(25),
           DCMotor.getKrakenX60(2),
           true,
-          RotationsPerSecond.of(3),
-          RotationsPerSecondPerSecond.of(3));
+          RotationsPerSecond.of(40),
+          RotationsPerSecondPerSecond.of(40));
 
   public static final ElevatorConstants HORIZONTAL_SHOTBLOCKER_CONSTANTS =
       new ElevatorConstants(
