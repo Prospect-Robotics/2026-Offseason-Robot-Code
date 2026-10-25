@@ -66,13 +66,13 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(0)
+                    .withKP(0.6) // 0.5
                     .withKI(0)
                     .withKD(0)
                     .withKS(0.04)
-                    .withKV(0.5)
-                    .withKA(0)
-                    .withKG(0.22));
+                    .withKV(0.12) // was .15
+                    .withKA(0.05)
+                    .withKG(0.18)); // Was 0.22
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -201,15 +201,20 @@ public class RobotContainer {
         .povUp()
         .onTrue(
             elevator.moveToRotationMotionProfiled(
-                elevator.convertElevatorDistanceToMotorPosition(Inches.of(7))));
-    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
-
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))));
     controller
         .povLeft()
         .onTrue(
-            shotblocker.moveToRotationMotionProfiled(
-                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
-    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
+    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(-0.25)));
+
+    //    controller
+    //        .povLeft()
+    //        .onTrue(
+    //            shotblocker.moveToRotationMotionProfiled(
+    //                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(12.25))));
+    //    controller.povRight().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
@@ -242,6 +247,14 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
+
+    //    controller.leftBumper().onTrue(elevator.sysIDRoutine());
+    controller
+        .leftBumper()
+        .onTrue(Commands.runOnce(() -> elevator.setJustPosition(Rotations.of(1))));
+    controller
+        .rightBumper()
+        .onTrue(Commands.runOnce(() -> elevator.setJustPosition(Rotations.of(8))));
   }
 
   /**

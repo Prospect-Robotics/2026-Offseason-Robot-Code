@@ -22,10 +22,7 @@ import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import java.util.Objects;
 
 // TODO: Eventually figure out a way to set up motors in the code here.
@@ -80,6 +77,10 @@ public class Elevator extends SubsystemBase {
 
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.motors = elevatorBuilder.motors;
+
+    for (TalonFX motor : motors) {
+      motor.setPosition(Rotations.zero());
+    }
 
     // Logging Set Up
     this.elevatorNetworkTable =
@@ -202,6 +203,7 @@ public class Elevator extends SubsystemBase {
               TrapezoidProfile.State calculatedPosRots =
                   motionProfile.calculate(motionProfilingTimer.get(), startingState, endingState);
 
+              // Logging
               motionProfilingRotationSetpoint = Rotations.of(calculatedPosRots.position);
               motionProfilingVelocitySetpoint = RotationsPerSecond.of(calculatedPosRots.velocity);
 
@@ -214,76 +216,6 @@ public class Elevator extends SubsystemBase {
               }
             })
         .until(() -> motionProfile.isFinished(motionProfilingTimer.get()));
-  }
-
-  Angle bufferRotations = Rotations.of(1);
-
-  public Command sysIDRoutine() {
-    SysIdRoutine sysIdRoutine =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.per(Seconds).of(0.1),
-                Volts.of(1),
-                null,
-                (state) ->
-                    elevatorNetworkTable
-                        .getStringTopic("SysIDTestState")
-                        .publish()
-                        .accept(state.toString())),
-            new SysIdRoutine.Mechanism(this::setMotorVoltage, null, this));
-
-    return new SequentialCommandGroup(
-            sysIdRoutine
-                .quasistatic(SysIdRoutine.Direction.kForward)
-                .until(
-                    () ->
-                        motors[0]
-                            .getRotorPosition()
-                            .getValue()
-                            .lte(
-                                convertElevatorDistanceToMotorPosition(
-                                        elevatorConstants.maxElevatorHeight)
-                                    .minus(bufferRotations))),
-            new WaitCommand(5),
-            sysIdRoutine
-                .quasistatic(SysIdRoutine.Direction.kReverse)
-                .until(
-                    () ->
-                        motors[0]
-                            .getRotorPosition()
-                            .getValue()
-                            .gte(
-                                convertElevatorDistanceToMotorPosition(
-                                        elevatorConstants.minElevatorHeight)
-                                    .plus(bufferRotations))),
-            new WaitCommand(5),
-            sysIdRoutine
-                .dynamic(SysIdRoutine.Direction.kForward)
-                .until(
-                    () ->
-                        motors[0]
-                            .getRotorPosition()
-                            .getValue()
-                            .lte(
-                                convertElevatorDistanceToMotorPosition(
-                                        elevatorConstants.minElevatorHeight)
-                                    .minus(bufferRotations))),
-            new WaitCommand(5),
-            sysIdRoutine.dynamic(SysIdRoutine.Direction.kReverse))
-        .until(
-            () ->
-                motors[0]
-                    .getRotorPosition()
-                    .getValue()
-                    .gte(
-                        convertElevatorDistanceToMotorPosition(elevatorConstants.minElevatorHeight)
-                            .plus(bufferRotations)));
-  }
-
-  private void setMotorVoltage(Voltage motorVoltage) {
-    for (TalonFX motor : motors) {
-      motor.setVoltage(motorVoltage.in(Volts));
-    }
   }
 
   @Override
@@ -341,7 +273,8 @@ public class Elevator extends SubsystemBase {
    * @return The value converted for the motor in the gearbox (rots or rots/sec).
    */
   private double convertElevatorLinearMeasureToMotorAngular(double elevatorLinearValueMeters) {
-    return (elevatorLinearValueMeters / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters)))
+    return (elevatorLinearValueMeters
+            / (2 * Math.PI * elevatorConstants.pulleyRadius.in(Meters))) // Pulley rotations
         * elevatorConstants.motorToElevatorGearing.getGearRatio();
   }
 
