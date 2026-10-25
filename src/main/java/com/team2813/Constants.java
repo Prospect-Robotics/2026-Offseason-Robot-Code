@@ -31,8 +31,8 @@ public final class Constants {
           Pounds.of(25),
           DCMotor.getKrakenX60(2),
           true,
-          RotationsPerSecond.of(15),
-          RotationsPerSecondPerSecond.of(15));
+          RotationsPerSecond.of(20),
+          RotationsPerSecondPerSecond.of(20));
 
   public static final ElevatorConstants HORIZONTAL_SHOTBLOCKER_CONSTANTS =
       new ElevatorConstants(

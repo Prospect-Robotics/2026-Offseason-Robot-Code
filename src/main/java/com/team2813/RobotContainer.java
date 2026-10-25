@@ -247,14 +247,6 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
-
-    //    controller.leftBumper().onTrue(elevator.sysIDRoutine());
-    controller
-        .leftBumper()
-        .onTrue(Commands.runOnce(() -> elevator.setJustPosition(Rotations.of(1))));
-    controller
-        .rightBumper()
-        .onTrue(Commands.runOnce(() -> elevator.setJustPosition(Rotations.of(8))));
   }
 
   /**
