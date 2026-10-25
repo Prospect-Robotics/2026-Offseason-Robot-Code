@@ -207,7 +207,7 @@ public class RobotContainer {
         .onTrue(
             elevator.moveToRotationMotionProfiled(
                 elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
-    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(-0.25)));
+    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
 
     //    controller
     //        .povLeft()
