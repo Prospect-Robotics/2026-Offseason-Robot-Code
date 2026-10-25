@@ -73,13 +73,13 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(0.6) // 0.5
+                    .withKP(0.6)
                     .withKI(0)
                     .withKD(0)
                     .withKS(0.04)
-                    .withKV(0.12) // was .15
+                    .withKV(0.12)
                     .withKA(0.05)
-                    .withKG(0.18)); // Was 0.22
+                    .withKG(0.18));
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -97,7 +97,7 @@ public class RobotContainer {
                     .withKI(0)
                     .withKD(0)
                     .withKS(0.343)
-                    .withKV(0.15) // 18 slightly too high
+                    .withKV(0.15)
                     .withKA(0.1)
                     .withKG(0));
 
@@ -215,22 +215,9 @@ public class RobotContainer {
             () -> -driverController.getLeftX(),
             () -> -driverController.getRightX()));
 
-    // Lock to 0° when A button is held
+    // Reset gyro to 0° when B button is pressed (Reorient)
     driverController
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -driverController.getLeftY(),
-                () -> -driverController.getLeftX(),
-                () -> Rotation2d.kZero));
-
-    // Switch to X pattern when X button is pressed
-    driverController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // Reset gyro to 0°when B button is pressed
-    driverController
-        .b()
+        .y()
         .onTrue(
             Commands.runOnce(
                     () ->
@@ -240,18 +227,26 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     driverController
-        .rightBumper()
+        .rightTrigger()
         .onTrue(
             Commands.sequence(
                 elevator.moveToRotationMotionProfiled(
                     elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
                 shotblocker.moveToRotationMotionProfiled(
-                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))));
+                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))))
+        .onFalse(
+            Commands.sequence(
+                shotblocker.moveToRotationMotionProfiled(Rotations.of(0)),
+                elevator.moveToRotationMotionProfiled(Rotations.of(0))));
     // NOTE: Driver Controls End
 
     // NOTE: Operator Controls Start
     // Don't bind kicker outtake because both can damage C-lion electronics
-    driverController.rightBumper().whileTrue(kicker.shootCommand());
+    //    driverController.rightBumper().whileTrue(kicker.shootCommand());
+
+    // TODO: *Maybe needed,* ask drive if they want a "defense" button like this.
+    // Switch to X pattern when X button is pressed
+    operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // NOTE: Operator Controls End
 
