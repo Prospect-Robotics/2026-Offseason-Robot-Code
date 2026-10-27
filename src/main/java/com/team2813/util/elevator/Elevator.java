@@ -30,13 +30,8 @@ import java.util.Objects;
  * (vertical and horizontal).
  */
 public class Elevator extends SubsystemBase {
-
-  /**
-   * How many instances of the elevator exist. Mainly used for automatic network table naming. There
-   * is no guarantee that this is accurate to the amount of elevator objects that exist in memory
-   * (i.e. not GC'd)
-   */
-  public static int elevatorInstances = 0;
+  // Name of the elevator instance, e.g., "Elevator", "Shotblocker", "IntakeExtender", etc.
+  private String name;
 
   // General stuff for the Elevator
   private final ElevatorConstants elevatorConstants;
@@ -72,8 +67,7 @@ public class Elevator extends SubsystemBase {
   private final TrapezoidProfile motionProfile;
 
   private Elevator(ElevatorBuilder elevatorBuilder) {
-    elevatorInstances++;
-
+    this.name = elevatorBuilder.name;
     this.elevatorConstants = elevatorBuilder.elevatorConstants;
     this.motors = elevatorBuilder.motors;
 
@@ -82,9 +76,7 @@ public class Elevator extends SubsystemBase {
     }
 
     // Logging Set Up
-    this.elevatorNetworkTable =
-        elevatorBuilder.subsystemsNetworkTable.getSubTable(
-            "Elevators/Elevator " + elevatorInstances);
+    this.elevatorNetworkTable = elevatorBuilder.subsystemsNetworkTable.getSubTable(name);
 
     motorRotationPublishers = new DoublePublisher[motors.length];
     motorVoltagePublishers = new DoublePublisher[motors.length];
@@ -143,20 +135,20 @@ public class Elevator extends SubsystemBase {
 
       elevatorMechanismRoot =
           elevatorMechanism.getRoot(
-              "Elevator " + elevatorInstances + " Root",
+              name + " Root",
               elevatorConstants.getMaxElevatorHeight().in(Meters)
-                  * ((elevatorConstants.getGravityApplicable()) ? 1 : 0.5),
+                  * (elevatorConstants.getGravityApplicable() ? 1 : 0.5),
               elevatorConstants.getMaxElevatorHeight().in(Meters)
-                  * ((elevatorConstants.getGravityApplicable()) ? 0.5 : 1));
+                  * (elevatorConstants.getGravityApplicable() ? 0.5 : 1));
 
       elevatorMechanismLigament =
           elevatorMechanismRoot.append(
               new MechanismLigament2d(
-                  "Elevator " + elevatorInstances + " Ligament",
+                  name + " Ligament",
                   elevatorConstants.getMinElevatorHeight().in(Meters),
-                  (elevatorConstants.getGravityApplicable()) ? 90 : 0));
+                  elevatorConstants.getGravityApplicable() ? 90 : 0));
 
-      SmartDashboard.putData("Elevator " + elevatorInstances, elevatorMechanism);
+      SmartDashboard.putData(name, elevatorMechanism);
 
       int i = 0;
       simMotors = new TalonFXSimState[motors.length];
@@ -290,9 +282,15 @@ public class Elevator extends SubsystemBase {
   /** Builder class to construct {@link Elevator} instances. */
   public static class ElevatorBuilder {
     // All variables here are required to be non-null (filled out).
+    private String name;
     private ElevatorConstants elevatorConstants;
     private TalonFX[] motors;
     private NetworkTable subsystemsNetworkTable;
+
+    public ElevatorBuilder withName(String name) {
+      this.name = name;
+      return this;
+    }
 
     public ElevatorBuilder withElevatorConstants(ElevatorConstants elevatorConstants) {
       this.elevatorConstants = elevatorConstants;
@@ -310,6 +308,11 @@ public class Elevator extends SubsystemBase {
     }
 
     public Elevator build() {
+      Objects.requireNonNull(name, "Elevator name cannot be null.");
+      if (name.trim().isEmpty()) {
+        throw new IllegalArgumentException("Elevator name cannot be empty.");
+      }
+
       Objects.requireNonNull(elevatorConstants, "ElevatorConstants cannot be null.");
       Objects.requireNonNull(motors, "LeaderMotors cannot be null.");
       Objects.requireNonNull(subsystemsNetworkTable, "ElevatorNetworkTable cannot be null.");
