@@ -106,6 +106,7 @@ public class RobotContainer {
 
     elevator =
         new Elevator.ElevatorBuilder()
+            .withName("Elevator")
             .withElevatorConstants(Constants.VERTICAL_ELEVATOR_CONSTANTS)
             .withMotors(topElevatorMotor, bottomElevatorMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
@@ -113,6 +114,7 @@ public class RobotContainer {
 
     shotblocker =
         new Elevator.ElevatorBuilder()
+            .withName("Shotblocker")
             .withElevatorConstants(Constants.HORIZONTAL_SHOTBLOCKER_CONSTANTS)
             .withMotors(shotblockerMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
