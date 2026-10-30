@@ -56,7 +56,9 @@ public class RobotContainer {
   private final Kicker kicker;
 
   // Controller
-  private final CommandXboxController controller = new CommandXboxController(0);
+  private final CommandXboxController driverController = new CommandXboxController(0);
+  private final CommandXboxController operatorController = new CommandXboxController(1);
+  private final CommandXboxController devController = new CommandXboxController(5);
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -71,13 +73,13 @@ public class RobotContainer {
                 new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
             .withSlot0(
                 new Slot0Configs()
-                    .withKP(0.6) // 0.5
+                    .withKP(0.6)
                     .withKI(0)
                     .withKD(0)
                     .withKS(0.04)
-                    .withKV(0.12) // was .15
+                    .withKV(0.12)
                     .withKA(0.05)
-                    .withKG(0.18)); // Was 0.22
+                    .withKG(0.18));
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -95,7 +97,7 @@ public class RobotContainer {
                     .withKI(0)
                     .withKD(0)
                     .withKS(0.343)
-                    .withKV(0.15) // 18 slightly too high
+                    .withKV(0.15)
                     .withKA(0.1)
                     .withKG(0));
 
@@ -206,55 +208,18 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-
-    controller
-        .povUp()
-        .onTrue(
-            elevator.moveToRotationMotionProfiled(
-                elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))));
-    controller
-        .povLeft()
-        .onTrue(
-            elevator.moveToRotationMotionProfiled(
-                elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
-    controller.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
-
-    controller
-        .rightBumper()
-        .onTrue(
-            shotblocker.moveToRotationMotionProfiled(
-                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
-    controller
-        .povRight()
-        .onTrue(
-            shotblocker.moveToRotationMotionProfiled(
-                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
-    controller.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
-
+    // NOTE: Driver Controls Start
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
-            () -> -controller.getLeftY(),
-            () -> -controller.getLeftX(),
-            () -> -controller.getRightX()));
+            () -> driverController.getLeftY(),
+            () -> driverController.getLeftX(),
+            () -> -driverController.getRightX()));
 
-    // Lock to 0° when A button is held
-    controller
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
-                () -> Rotation2d.kZero));
-
-    // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // Reset gyro to 0° when B button is pressed
-    controller
-        .b()
+    // Reset gyro to 0° when B button is pressed (Reorient)
+    driverController
+        .y()
         .onTrue(
             Commands.runOnce(
                     () ->
@@ -262,8 +227,57 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
-    controller.rightBumper().whileTrue(kicker.shootCommand());
+
+    driverController
+        .rightTrigger()
+        .onTrue(
+            Commands.sequence(
+                elevator.moveToRotationMotionProfiled(
+                    elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
+                shotblocker.moveToRotationMotionProfiled(
+                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))))
+        .onFalse(
+            Commands.sequence(
+                shotblocker.moveToRotationMotionProfiled(Rotations.of(0)),
+                elevator.moveToRotationMotionProfiled(Rotations.of(0))));
+    // NOTE: Driver Controls End
+
+    // NOTE: Operator Controls Start
     // Don't bind kicker outtake because both can damage C-lion electronics
+    //    driverController.rightBumper().whileTrue(kicker.shootCommand());
+
+    // TODO: *Maybe needed,* ask drive if they want a "defense" button like this.
+    // Switch to X pattern when X button is pressed
+    operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    // NOTE: Operator Controls End
+
+    // NOTE: Dev Controls Start
+    devController
+        .povUp()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))));
+    devController
+        .povLeft()
+        .onTrue(
+            elevator.moveToRotationMotionProfiled(
+                elevator.convertElevatorDistanceToMotorPosition(Inches.of(3.25))));
+    devController.povDown().onTrue(elevator.moveToRotationMotionProfiled(Rotations.of(0)));
+
+    devController
+        .rightBumper()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))));
+    devController
+        .povRight()
+        .onTrue(
+            shotblocker.moveToRotationMotionProfiled(
+                shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(7))));
+    devController.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
+
+    // NOTE: Dev Controls End
   }
 
   /**
