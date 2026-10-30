@@ -20,7 +20,6 @@ public class ElevatorManual extends Command {
   @Override
   public void initialize() {
     this.addRequirements(elevatorToControl);
-    elevatorToControl.setDefaultCommand(this);
   }
 
   @Override
