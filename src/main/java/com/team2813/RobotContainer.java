@@ -17,6 +17,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.team2813.commands.DriveCommands;
 import com.team2813.generated.TunerConstants;
 import com.team2813.subsystems.drive.Drive;
@@ -29,6 +30,10 @@ import com.team2813.subsystems.kicker.Kicker;
 import com.team2813.subsystems.kicker.KickerIO;
 import com.team2813.subsystems.kicker.KickerIOReal;
 import com.team2813.subsystems.kicker.KickerIOSim;
+import com.team2813.subsystems.shooter.Shooter;
+import com.team2813.subsystems.shooter.ShooterIO;
+import com.team2813.subsystems.shooter.ShooterIOReal;
+import com.team2813.subsystems.shooter.ShooterIOSim;
 import com.team2813.util.elevator.Elevator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -50,9 +55,9 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-
   private final Elevator elevator;
   private final Elevator shotblocker;
+  private final Shooter shooter;
   private final Kicker kicker;
 
   // Controller
@@ -132,6 +137,8 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+
+        shooter = new Shooter(new ShooterIOReal());
         kicker = new Kicker(new KickerIOReal());
 
         // The ModuleIOTalonFXS implementation provides an example implementation for
@@ -162,6 +169,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        shooter = new Shooter(new ShooterIOSim());
         kicker = new Kicker(new KickerIOSim());
         break;
 
@@ -174,6 +182,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+        shooter = new Shooter(new ShooterIO() {});
         kicker = new Kicker(new KickerIO() {});
         break;
     }
@@ -196,6 +205,9 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     autoChooser.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+
+    // Configure the auto-commands to be used by pathplanner
+    namedCommandsBinding();
 
     // Configure the button bindings
     configureButtonBindings();
@@ -278,6 +290,11 @@ public class RobotContainer {
     devController.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // NOTE: Dev Controls End
+  }
+
+  private void namedCommandsBinding() {
+//    NamedCommands.registerCommand("Shoot Preloaded Fuel", Commands.sequence(
+//    ));
   }
 
   /**
