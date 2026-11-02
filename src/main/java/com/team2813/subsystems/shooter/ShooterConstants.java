@@ -8,17 +8,11 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.InvertedValue;
 import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Preferences;
 
 public class ShooterConstants {
-
-  public static final int UPPER_RIGHT_SHOOTER_MOTOR_ID = 24;
-  public static final int LOWER_RIGHT_SHOOTER_MOTOR_ID = 25;
-  public static final int UPPER_LEFT_SHOOTER_MOTOR_ID = 26;
-  public static final int LOWER_LEFT_SHOOTER_MOTOR_ID = 27;
 
   public static final String SHOOTER_TRENCH_SHOOT_PREFERENCE_NT =
       "Shooter/SHOOTER_TRENCH_SHOOT_VELOCITY_RPS";
@@ -28,12 +22,7 @@ public class ShooterConstants {
   public static final String SHOOTER_HERD_SHOOT_PREFERENCE_NT =
       "Shooter/SHOOTER_HERD_SHOOT_VELOCITY_RPS";
 
-  public static final String SHOOTER_TOWER_SHOOT_PREFERENCE_NT =
-      "Shooter/SHOOTER_TOWER_SHOOT_VELOCITY_RPS";
-
   public static final String SHOOTER_OUTTAKE_PREFERENCE_NT = "Shooter/SHOOTER_OUTTAKE_VOLTAGE";
-
-  public static final String SHOOTER_IDLE_PREFERENCE_NT = "Shooter/SHOOTER_IDLING_VELOCITY";
 
   public static final double SHOOTER_SIM_MOI = 0.00303431; // in kilograms*meters squared.
 
@@ -48,89 +37,53 @@ public class ShooterConstants {
    * this value of Rot/s of the setpoint, {@link Shooter#isMotorVelocityWithinTolerance()} will
    * return true.
    */
-  public static final AngularVelocity SHOOTER_SPOOL_SPEED_TOLERANCE = RotationsPerSecond.of(3.5);
+  public static final AngularVelocity SHOOTER_SPOOL_SPEED_TOLERANCE = RotationsPerSecond.of(2);
 
   static {
     // Shooter motors.
-    Preferences.initDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 50);
-    Preferences.initDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 36);
-    Preferences.initDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 55);
-    Preferences.initDouble(SHOOTER_TOWER_SHOOT_PREFERENCE_NT, 44.5);
+    Preferences.initDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 100);
+    Preferences.initDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 65);
+    Preferences.initDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 115);
     Preferences.initDouble(SHOOTER_OUTTAKE_PREFERENCE_NT, -5);
-    Preferences.initDouble(SHOOTER_IDLE_PREFERENCE_NT, 15);
   }
 
-  public static final Current SHOOTER_STATOR_LIMIT = Amps.of(60);
-  public static final Current SHOOTER_SUPPLY_LIMIT = Amp.of(40);
-
-  static final Slot0Configs MOTORS_SLOT0_CONFIG =
-      new Slot0Configs().withKS(0.22432).withKV(0.12688).withKA(0.010285).withKP(0.076732);
-
-  // Reminder: this is the upper right shooter motor when robot is viewed from behind.
-  public static final TalonFXConfiguration UPPER_RIGHT_SHOOTER_MOTOR_CONFIG =
+  // Reminder: this is the right shooter motor when robot is viewed from behind.
+  public static final TalonFXConfiguration MAIN_SHOOTER_MOTOR_CONFIG =
       new TalonFXConfiguration()
           .withMotorOutput(
               new MotorOutputConfigs().withInverted(InvertedValue.CounterClockwise_Positive))
-          .withSlot0(MOTORS_SLOT0_CONFIG)
+          .withSlot0(
+              new Slot0Configs().withKS(0.099892).withKV(0.115).withKA(0.0020241).withKP(0.026743))
           .withCurrentLimits(
               new CurrentLimitsConfigs()
-                  .withStatorCurrentLimit(SHOOTER_STATOR_LIMIT)
-                  .withSupplyCurrentLimit(SHOOTER_SUPPLY_LIMIT));
+                  .withStatorCurrentLimit(Amps.of(80))
+                  .withSupplyCurrentLimit(50));
 
-  // Reminder: this is the lower right shooter motor.
-  public static final TalonFXConfiguration LOWER_RIGHT_SHOOTER_MOTOR_CONFIG =
-      new TalonFXConfiguration()
-          .withMotorOutput(
-              new MotorOutputConfigs().withInverted(InvertedValue.CounterClockwise_Positive))
-          .withSlot0(MOTORS_SLOT0_CONFIG)
-          .withCurrentLimits(
-              new CurrentLimitsConfigs()
-                  .withStatorCurrentLimit(SHOOTER_STATOR_LIMIT)
-                  .withSupplyCurrentLimit(SHOOTER_SUPPLY_LIMIT));
-
-  // Reminder: this is the upper left shooter motor when the robot is viewed from behind.
-  public static final TalonFXConfiguration UPPER_LEFT_SHOOTER_MOTOR_CONFIG =
+  public static final TalonFXConfiguration FOLLOWER_SHOOTER_MOTOR_CONFIG =
       new TalonFXConfiguration()
           .withMotorOutput(new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
-          .withSlot0(MOTORS_SLOT0_CONFIG)
+          .withSlot0(
+              new Slot0Configs().withKS(0.099892).withKV(0.115).withKA(0.0020241).withKP(0.026743))
           .withCurrentLimits(
               new CurrentLimitsConfigs()
-                  .withStatorCurrentLimit(SHOOTER_STATOR_LIMIT)
-                  .withSupplyCurrentLimit(SHOOTER_SUPPLY_LIMIT));
-
-  // Reminder: this is the lower left shooter motor.
-  public static final TalonFXConfiguration LOWER_LEFT_SHOOTER_MOTOR_CONFIG =
-      new TalonFXConfiguration()
-          .withMotorOutput(new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
-          .withSlot0(MOTORS_SLOT0_CONFIG)
-          .withCurrentLimits(
-              new CurrentLimitsConfigs()
-                  .withStatorCurrentLimit(SHOOTER_STATOR_LIMIT)
-                  .withSupplyCurrentLimit(SHOOTER_SUPPLY_LIMIT));
+                  .withStatorCurrentLimit(Amps.of(80))
+                  .withSupplyCurrentLimit(50));
 
   public static final double SHOOTER_MOTOR_TO_FLYWHEEL_GEARING = 1.0;
 
   public static AngularVelocity getShooterTrenchShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 50));
+    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 100));
   }
 
   public static AngularVelocity getShooterHubShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 36));
+    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 115));
   }
 
   public static AngularVelocity getShooterHerdShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 55));
-  }
-
-  public static AngularVelocity getShooterTowerShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_TOWER_SHOOT_PREFERENCE_NT, 44.5));
+    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 65));
   }
 
   public static Voltage getShooterOuttakeVoltage() {
     return Volts.of(Preferences.getDouble(SHOOTER_OUTTAKE_PREFERENCE_NT, -5));
-  }
-
-  public static AngularVelocity getIdleVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_IDLE_PREFERENCE_NT, 15));
   }
 }
