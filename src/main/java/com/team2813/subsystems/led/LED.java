@@ -20,7 +20,8 @@ public class LED extends SubsystemBase {
   // strip
   private final CANdle candle = new CANdle(CANDLE_ID);
   private final SolidColor candleSolidColorControl = new SolidColor(LED_START_INDEX, LED_END_INDEX);
-  private final RainbowAnimation candleRainbowColor = new RainbowAnimation(LED_START_INDEX, LED_END_INDEX);
+  private final RainbowAnimation candleRainbowColor =
+      new RainbowAnimation(LED_START_INDEX, LED_END_INDEX);
   private final SolidColor setLEDOne = new SolidColor(0, 0);
 
   public void setColorAll(int red, int green, int blue) {
@@ -42,7 +43,8 @@ public class LED extends SubsystemBase {
   }
 
   public void turnOff() {
-    //turn all the LEDs off. This could be accomplished through a set color 0, 0, 0, but this is easier to see
+    // turn all the LEDs off. This could be accomplished through a set color 0, 0, 0, but this is
+    // easier to see
     setColorAll(0, 0, 0);
   }
 
