@@ -293,8 +293,14 @@ public class RobotContainer {
   }
 
   private void namedCommandsBinding() {
-//    NamedCommands.registerCommand("Shoot Preloaded Fuel", Commands.sequence(
-//    ));
+
+    // Command to automatically shoot the preloaded fuel.
+    NamedCommands.registerCommand(
+        "Shoot Preloaded Fuel", Commands.race(Commands.sequence(
+          shooter.spoolShooterHubSpeedCommand(),
+        Commands.waitSeconds(1),
+        kicker.shootCommand(), Commands.waitSeconds(4))
+      ));
   }
 
   /**
