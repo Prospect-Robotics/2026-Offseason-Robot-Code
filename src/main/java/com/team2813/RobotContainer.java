@@ -187,6 +187,9 @@ public class RobotContainer {
         break;
     }
 
+    // Configure the auto-commands to be used by pathplanner
+    namedCommandsBinding();
+
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
@@ -205,9 +208,6 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     autoChooser.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-
-    // Configure the auto-commands to be used by pathplanner
-    namedCommandsBinding();
 
     // Configure the button bindings
     configureButtonBindings();
@@ -296,11 +296,13 @@ public class RobotContainer {
 
     // Command to automatically shoot the preloaded fuel.
     NamedCommands.registerCommand(
-        "Shoot Preloaded Fuel", Commands.race(Commands.sequence(
-          shooter.spoolShooterHubSpeedCommand(),
-        Commands.waitSeconds(1),
-        kicker.shootCommand(), Commands.waitSeconds(4))
-      ));
+        "Shoot Preloaded Fuel",
+        Commands.race(
+            Commands.sequence(
+                shooter.spoolShooterHubSpeedCommand(),
+                Commands.waitSeconds(1),
+                kicker.shootCommand(),
+                Commands.waitSeconds(4))));
   }
 
   /**
