@@ -27,23 +27,9 @@ public class Shooter extends SubsystemBase {
     io.setShooterMotorVoltage(Volts.of(0));
   }
 
-  public Command spoolShooterTrenchSpeedCommand() {
-    return new StartEndCommand(
-        () -> io.setShooterMotorVelocity(ShooterConstants.getShooterTrenchShootVelocity()),
-        this::stop,
-        this);
-  }
-
   public Command spoolShooterHubSpeedCommand() {
     return new StartEndCommand(
         () -> io.setShooterMotorVelocity(ShooterConstants.getShooterHubShootVelocity()),
-        this::stop,
-        this);
-  }
-
-  public Command spoolShooterHerdSpeedCommand() {
-    return new StartEndCommand(
-        () -> io.setShooterMotorVelocity(ShooterConstants.getShooterHerdShootVelocity()),
         this::stop,
         this);
   }

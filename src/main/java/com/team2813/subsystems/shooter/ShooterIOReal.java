@@ -18,10 +18,10 @@ public class ShooterIOReal implements ShooterIO {
   private AngularVelocity mainShooterSetpoint = RotationsPerSecond.of(0);
 
   public ShooterIOReal() {
-    mainShooterMotor = new TalonFX(Constants.MAIN_SHOOTER_MOTOR_ID);
+    mainShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_MOTOR_ID);
     mainShooterMotor.getConfigurator().apply(ShooterConstants.MAIN_SHOOTER_MOTOR_CONFIG);
 
-    followerShooterMotor = new TalonFX(Constants.FOLLOWER_SHOOTER_MOTOR_ID);
+    followerShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_MOTOR_ID);
     followerShooterMotor.getConfigurator().apply(ShooterConstants.FOLLOWER_SHOOTER_MOTOR_CONFIG);
 
     shooterVelocityControl = new VelocityVoltage(RotationsPerSecond.of(0));

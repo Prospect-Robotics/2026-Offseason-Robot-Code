@@ -26,11 +26,11 @@ public class ShooterIOSim implements ShooterIO {
   private AngularVelocity mainShooterSetpoint = RotationsPerSecond.of(0);
 
   public ShooterIOSim() {
-    mainShooterMotor = new TalonFX(Constants.MAIN_SHOOTER_MOTOR_ID);
+    mainShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_MOTOR_ID);
     mainShooterMotor.getConfigurator().apply(ShooterConstants.MAIN_SHOOTER_MOTOR_CONFIG);
     mainShooterSimState = mainShooterMotor.getSimState();
 
-    followerShooterMotor = new TalonFX(Constants.FOLLOWER_SHOOTER_MOTOR_ID);
+    followerShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_MOTOR_ID);
     followerShooterMotor.getConfigurator().apply(ShooterConstants.FOLLOWER_SHOOTER_MOTOR_CONFIG);
     followerShooterSimState = followerShooterMotor.getSimState();
 
@@ -71,7 +71,7 @@ public class ShooterIOSim implements ShooterIO {
 
   public void updateSimulation() {
     // Update physics simulations every 20ms (like the actual bot).
-    shooterSim.update(Constants.SIM_TIME_PERIOD);
+    shooterSim.update(0.02);
 
     mainShooterSimState.setSupplyVoltage(Volts.of(12));
     followerShooterSimState.setSupplyVoltage(Volts.of(12));

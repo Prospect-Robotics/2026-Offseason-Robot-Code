@@ -14,13 +14,8 @@ import edu.wpi.first.wpilibj.Preferences;
 
 public class ShooterConstants {
 
-  public static final String SHOOTER_TRENCH_SHOOT_PREFERENCE_NT =
-      "Shooter/SHOOTER_TRENCH_SHOOT_VELOCITY_RPS";
   public static final String SHOOTER_HUB_SHOOT_PREFERENCE_NT =
       "Shooter/SHOOTER_HUB_SHOOT_VELOCITY_RPS";
-
-  public static final String SHOOTER_HERD_SHOOT_PREFERENCE_NT =
-      "Shooter/SHOOTER_HERD_SHOOT_VELOCITY_RPS";
 
   public static final String SHOOTER_OUTTAKE_PREFERENCE_NT = "Shooter/SHOOTER_OUTTAKE_VOLTAGE";
 
@@ -41,9 +36,7 @@ public class ShooterConstants {
 
   static {
     // Shooter motors.
-    Preferences.initDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 100);
     Preferences.initDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 65);
-    Preferences.initDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 115);
     Preferences.initDouble(SHOOTER_OUTTAKE_PREFERENCE_NT, -5);
   }
 
@@ -71,16 +64,8 @@ public class ShooterConstants {
 
   public static final double SHOOTER_MOTOR_TO_FLYWHEEL_GEARING = 1.0;
 
-  public static AngularVelocity getShooterTrenchShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_TRENCH_SHOOT_PREFERENCE_NT, 100));
-  }
-
   public static AngularVelocity getShooterHubShootVelocity() {
     return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HUB_SHOOT_PREFERENCE_NT, 115));
-  }
-
-  public static AngularVelocity getShooterHerdShootVelocity() {
-    return RotationsPerSecond.of(Preferences.getDouble(SHOOTER_HERD_SHOOT_PREFERENCE_NT, 65));
   }
 
   public static Voltage getShooterOuttakeVoltage() {
