@@ -254,7 +254,8 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    elevatorManual = new ElevatorManual(() -> operatorController.getLeftY(), elevator, Volts.of(2));
+    elevatorManual =
+        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2));
     elevator.setDefaultCommand(elevatorManual);
 
     shotblockerManual =

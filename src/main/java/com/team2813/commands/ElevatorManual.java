@@ -15,10 +15,6 @@ public class ElevatorManual extends Command {
     this.joystickDoubleSupplier = joystickDoubleSupplier;
     this.elevatorToControl = elevatorToControl;
     this.maxVoltage = maxVoltage;
-  }
-
-  @Override
-  public void initialize() {
     this.addRequirements(elevatorToControl);
   }
 
