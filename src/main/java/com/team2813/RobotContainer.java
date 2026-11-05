@@ -17,6 +17,7 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.team2813.commands.DriveCommands;
 import com.team2813.commands.ElevatorManual;
@@ -74,7 +75,9 @@ public class RobotContainer {
     final TalonFXConfiguration ELEVATOR_MOTOR_CONFIGURATION =
         new TalonFXConfiguration()
             .withMotorOutput(
-                new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
+                new MotorOutputConfigs()
+                    .withInverted(InvertedValue.Clockwise_Positive)
+                    .withNeutralMode(NeutralModeValue.Brake))
             .withSlot0(
                 new Slot0Configs()
                     .withKP(0.6)
@@ -255,11 +258,11 @@ public class RobotContainer {
     operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     elevatorManual =
-        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2));
+        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
     elevator.setDefaultCommand(elevatorManual);
 
     shotblockerManual =
-        new ElevatorManual(() -> operatorController.getRightX(), shotblocker, Volts.of(2));
+        new ElevatorManual(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
     shotblocker.setDefaultCommand(shotblockerManual);
 
     // NOTE: Operator Controls End
