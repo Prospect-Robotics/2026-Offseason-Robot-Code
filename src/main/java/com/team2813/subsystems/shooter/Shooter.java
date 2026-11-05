@@ -27,34 +27,16 @@ public class Shooter extends SubsystemBase {
     io.setShooterMotorVoltage(Volts.of(0));
   }
 
-  public Command spoolShooterTrenchSpeedCommand() {
-    return spoolCustomVelocityCommand(ShooterConstants.getShooterTrenchShootVelocity());
-  }
-
   public Command spoolShooterHubSpeedCommand() {
-    return spoolCustomVelocityCommand(ShooterConstants.getShooterHubShootVelocity());
-  }
-
-  public Command spoolShooterHerdSpeedCommand() {
-    return spoolCustomVelocityCommand(ShooterConstants.getShooterHerdShootVelocity());
-  }
-
-  public Command spoolShooterTowerSpeedCommand() {
-    return spoolCustomVelocityCommand(ShooterConstants.getShooterTowerShootVelocity());
+    return new StartEndCommand(
+        () -> io.setShooterMotorVelocity(ShooterConstants.getShooterHubShootVelocity()),
+        this::stop,
+        this);
   }
 
   public Command outakeCommand() {
     return new StartEndCommand(
         () -> io.setShooterMotorVoltage(ShooterConstants.getShooterOuttakeVoltage()), this::stop);
-  }
-
-  public Command spoolCustomVelocityCommand(AngularVelocity velocity) {
-    return new StartEndCommand(() -> io.setShooterMotorVelocity(velocity), this::stop, this);
-  }
-
-  public Command idleCommand() {
-    return new StartEndCommand(
-        () -> io.setShooterMotorVelocity(ShooterConstants.getIdleVelocity()), this::stop, this);
   }
 
   // Instructions taken from https://docs.advantagekit.org/data-flow/sysid-compatibility/ and
@@ -63,8 +45,8 @@ public class Shooter extends SubsystemBase {
     SysIdRoutine sysIdRoutine =
         new SysIdRoutine(
             new SysIdRoutine.Config(
-                Volts.per(Seconds).of(0.1),
-                Volts.of(1),
+                null,
+                null,
                 null,
                 (state) -> Logger.recordOutput("SysIDTestState", state.toString())),
             new SysIdRoutine.Mechanism(io::setShooterMotorVoltage, null, this));
@@ -73,11 +55,8 @@ public class Shooter extends SubsystemBase {
 
     return new SequentialCommandGroup(
         sysIdRoutine.quasistatic(SysIdRoutine.Direction.kForward),
-        new WaitCommand(5),
         sysIdRoutine.quasistatic(SysIdRoutine.Direction.kReverse),
-        new WaitCommand(5),
         sysIdRoutine.dynamic(SysIdRoutine.Direction.kForward),
-        new WaitCommand(5),
         sysIdRoutine.dynamic(SysIdRoutine.Direction.kReverse));
   }
 
@@ -93,9 +72,9 @@ public class Shooter extends SubsystemBase {
    *     ShooterConstants#SHOOTER_SPOOL_SPEED_TOLERANCE} of the current motor setpoint
    */
   public boolean isMotorVelocityWithinTolerance() {
-    return RotationsPerSecond.of(replayedInputs.upperRightShooterMotorRotPerSec)
+    return RotationsPerSecond.of(replayedInputs.mainShooterMotorRotPerSec)
         .isNear(
-            RotationsPerSecond.of(replayedInputs.upperRightShooterSetpointRotsPerSec),
+            RotationsPerSecond.of(replayedInputs.mainShooterSetpointRotsPerSec),
             ShooterConstants.SHOOTER_SPOOL_SPEED_TOLERANCE);
   }
 }

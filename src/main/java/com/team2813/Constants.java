@@ -21,6 +21,8 @@ import edu.wpi.first.wpilibj.RobotBase;
  * (log replay from a file).
  */
 public final class Constants {
+  public static final int RIGHT_SHOOTER_MOTOR_ID = 16;
+  public static final int LEFT_SHOOTER_MOTOR_ID = 17;
 
   public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
       new ElevatorConstants(
