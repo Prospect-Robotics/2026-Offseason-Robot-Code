@@ -9,6 +9,7 @@ package com.team2813;
 
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
@@ -16,9 +17,11 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.team2813.commands.DriveCommands;
+import com.team2813.commands.ElevatorManual;
 import com.team2813.generated.TunerConstants;
 import com.team2813.subsystems.drive.Drive;
 import com.team2813.subsystems.drive.GyroIO;
@@ -56,8 +59,10 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Elevator elevator;
+  private ElevatorManual elevatorManual;
   private final Elevator shotblocker;
   private final Shooter shooter;
+  private ElevatorManual shotblockerManual;
   private final Kicker kicker;
 
   // Controller
@@ -75,7 +80,9 @@ public class RobotContainer {
     final TalonFXConfiguration ELEVATOR_MOTOR_CONFIGURATION =
         new TalonFXConfiguration()
             .withMotorOutput(
-                new MotorOutputConfigs().withInverted(InvertedValue.Clockwise_Positive))
+                new MotorOutputConfigs()
+                    .withInverted(InvertedValue.Clockwise_Positive)
+                    .withNeutralMode(NeutralModeValue.Brake))
             .withSlot0(
                 new Slot0Configs()
                     .withKP(0.6)
@@ -261,6 +268,14 @@ public class RobotContainer {
     // TODO: *Maybe needed,* ask drive if they want a "defense" button like this.
     // Switch to X pattern when X button is pressed
     operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    elevatorManual =
+        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
+    elevator.setDefaultCommand(elevatorManual);
+
+    shotblockerManual =
+        new ElevatorManual(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
+    shotblocker.setDefaultCommand(shotblockerManual);
 
     // NOTE: Operator Controls End
 
