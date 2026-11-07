@@ -17,7 +17,6 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
 import com.team2813.commands.DriveCommands;
 import com.team2813.generated.TunerConstants;
 import com.team2813.subsystems.drive.Drive;
@@ -187,9 +186,6 @@ public class RobotContainer {
         break;
     }
 
-    // Configure the auto-commands to be used by pathplanner
-    namedCommandsBinding();
-
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
@@ -208,6 +204,14 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     autoChooser.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    autoChooser.addOption(
+        "Shoot Preloaded Fuel",
+        Commands.race(
+            Commands.sequence(
+                shooter.spoolShooterHubSpeedCommand(),
+                Commands.waitSeconds(1),
+                kicker.shootCommand(),
+                Commands.waitSeconds(4))));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -290,19 +294,6 @@ public class RobotContainer {
     devController.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // NOTE: Dev Controls End
-  }
-
-  private void namedCommandsBinding() {
-
-    // Command to automatically shoot the preloaded fuel.
-    NamedCommands.registerCommand(
-        "Shoot Preloaded Fuel",
-        Commands.race(
-            Commands.sequence(
-                shooter.spoolShooterHubSpeedCommand(),
-                Commands.waitSeconds(1),
-                kicker.shootCommand(),
-                Commands.waitSeconds(4))));
   }
 
   /**
