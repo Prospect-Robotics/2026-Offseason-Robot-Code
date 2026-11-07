@@ -72,6 +72,8 @@ public class RobotContainer {
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
+  static final double ELEVATOR_PLEASE_STAY = 0.24;
+
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
@@ -90,7 +92,7 @@ public class RobotContainer {
                     .withKS(0.04)
                     .withKV(0.12)
                     .withKA(0.05)
-                    .withKG(0.18));
+                    .withKG(0.24)); // Was 0.18
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -257,8 +259,11 @@ public class RobotContainer {
             Commands.sequence(
                 elevator.moveToRotationMotionProfiled(
                     elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
-                shotblocker.moveToRotationMotionProfiled(
-                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))))
+                Commands.parallel(
+                    elevator.run(
+                        () -> elevator.controlMotorsWithVoltage(Volts.of(ELEVATOR_PLEASE_STAY))),
+                    shotblocker.moveToRotationMotionProfiled(
+                        shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))))))
         .onFalse(
             Commands.sequence(
                 shotblocker.moveToRotationMotionProfiled(Rotations.of(0)),

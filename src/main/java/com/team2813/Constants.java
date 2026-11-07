@@ -33,8 +33,8 @@ public final class Constants {
           Pounds.of(25),
           DCMotor.getKrakenX60(2),
           true,
-          RotationsPerSecond.of(70),
-          RotationsPerSecondPerSecond.of(60));
+          RotationsPerSecond.of(100),
+          RotationsPerSecondPerSecond.of(100));
 
   public static final ElevatorConstants HORIZONTAL_SHOTBLOCKER_CONSTANTS =
       new ElevatorConstants(
@@ -45,8 +45,8 @@ public final class Constants {
           Pounds.of(7),
           DCMotor.getKrakenX44(1),
           false,
-          RotationsPerSecond.of(60),
-          RotationsPerSecondPerSecond.of(60));
+          RotationsPerSecond.of(90),
+          RotationsPerSecondPerSecond.of(90));
 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
