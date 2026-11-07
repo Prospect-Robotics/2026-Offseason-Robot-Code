@@ -72,7 +72,7 @@ public class RobotContainer {
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
-  static final double ELEVATOR_PLEASE_STAY = 0.26;
+  static final double ELEVATOR_PLEASE_STAY = 0.24;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
