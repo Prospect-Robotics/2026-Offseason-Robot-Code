@@ -21,6 +21,8 @@ import edu.wpi.first.wpilibj.RobotBase;
  * (log replay from a file).
  */
 public final class Constants {
+  public static final int RIGHT_SHOOTER_MOTOR_ID = 16;
+  public static final int LEFT_SHOOTER_MOTOR_ID = 17;
 
   public static final ElevatorConstants VERTICAL_ELEVATOR_CONSTANTS =
       new ElevatorConstants(
@@ -31,8 +33,8 @@ public final class Constants {
           Pounds.of(25),
           DCMotor.getKrakenX60(2),
           true,
-          RotationsPerSecond.of(40),
-          RotationsPerSecondPerSecond.of(40));
+          RotationsPerSecond.of(70),
+          RotationsPerSecondPerSecond.of(60));
 
   public static final ElevatorConstants HORIZONTAL_SHOTBLOCKER_CONSTANTS =
       new ElevatorConstants(
@@ -43,8 +45,8 @@ public final class Constants {
           Pounds.of(7),
           DCMotor.getKrakenX44(1),
           false,
-          RotationsPerSecond.of(40),
-          RotationsPerSecondPerSecond.of(50));
+          RotationsPerSecond.of(60),
+          RotationsPerSecondPerSecond.of(60));
 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
