@@ -2,6 +2,7 @@ package com.team2813.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.TalonFXSimState;
@@ -26,11 +27,11 @@ public class ShooterIOSim implements ShooterIO {
   private AngularVelocity mainShooterSetpoint = RotationsPerSecond.of(0);
 
   public ShooterIOSim() {
-    mainShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_MOTOR_ID);
+    mainShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_MOTOR_ID, new CANBus("mech"));
     mainShooterMotor.getConfigurator().apply(ShooterConstants.MAIN_SHOOTER_MOTOR_CONFIG);
     mainShooterSimState = mainShooterMotor.getSimState();
 
-    followerShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_MOTOR_ID);
+    followerShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_MOTOR_ID, new CANBus("mech"));
     followerShooterMotor.getConfigurator().apply(ShooterConstants.FOLLOWER_SHOOTER_MOTOR_CONFIG);
     followerShooterSimState = followerShooterMotor.getSimState();
 
