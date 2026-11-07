@@ -14,6 +14,7 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
@@ -207,6 +208,12 @@ public class Elevator extends SubsystemBase {
               }
             })
         .until(() -> motionProfile.isFinished(motionProfilingTimer.get()));
+  }
+
+  public void controlMotorsWithVoltage(Voltage targetVoltage) {
+    for (TalonFX motor : motors) {
+      motor.setVoltage(targetVoltage.in(Volts));
+    }
   }
 
   @Override
