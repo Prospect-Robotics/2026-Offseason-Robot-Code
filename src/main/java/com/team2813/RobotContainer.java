@@ -215,11 +215,11 @@ public class RobotContainer {
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     autoChooser.addOption(
         "Shoot Preloaded Fuel",
-        Commands.sequence(
-            shooter.spoolShooterHubSpeedCommand(),
-            Commands.waitSeconds(1),
-            kicker.shootCommand(),
-            Commands.waitSeconds(4)));
+        Commands.deadline(
+            Commands.waitSeconds(4),
+            Commands.parallel(
+                shooter.spoolShooterHubSpeedCommand(),
+                Commands.sequence(Commands.waitSeconds(1), kicker.shootCommand()))));
 
     // Configure the button bindings
     configureButtonBindings();
