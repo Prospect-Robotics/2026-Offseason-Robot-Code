@@ -228,10 +228,9 @@ public class RobotContainer {
         "Shoot Preloaded Fuel",
         Commands.deadline(
             Commands.waitSeconds(4),
-            Commands.parallel(
-                doNothingCommand,
-                shooter.spoolShooterHubSpeedCommand(),
-                Commands.sequence(Commands.waitSeconds(1), kicker.shootCommand()))));
+            doNothingCommand,
+            shooter.spoolShooterHubSpeedCommand(),
+            Commands.sequence(Commands.waitSeconds(1), kicker.shootCommand())));
 
     // Configure the button bindings
     configureButtonBindings();
