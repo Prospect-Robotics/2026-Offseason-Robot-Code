@@ -86,6 +86,8 @@ public class ShooterIOSim implements ShooterIO {
     // The follower roller motor is opposed with the main motor, so it gets negated values.
     followerShooterSimState.setRotorAcceleration(shooterSim.getAngularAcceleration());
     followerShooterSimState.setRotorVelocity(shooterSim.getAngularVelocity());
+
+    shooterSim.setInputVoltage(mainShooterMotor.getMotorVoltage().getValue().in(Volts));
   }
 
   @Override
