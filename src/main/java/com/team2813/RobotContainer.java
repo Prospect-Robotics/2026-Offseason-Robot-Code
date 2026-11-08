@@ -199,18 +199,17 @@ public class RobotContainer {
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
-    Command doNothingCommand = Commands.runOnce(
-      () ->
-        drive.setPose(
-          DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-            == DriverStation.Alliance.Red
-            ? new Pose2d().rotateBy(Rotation2d.k180deg)
-            : new Pose2d()));
+    Command doNothingCommand =
+        Commands.runOnce(
+            () ->
+                drive.setPose(
+                    DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                            == DriverStation.Alliance.Red
+                        ? new Pose2d().rotateBy(Rotation2d.k180deg)
+                        : new Pose2d()));
 
     // Set up SysId routines
-    autoChooser.addDefaultOption(
-        "Do Nothing and Larp",doNothingCommand
-        ));
+    autoChooser.addDefaultOption("Do Nothing and Larp", doNothingCommand);
     autoChooser.addOption(
         "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
     autoChooser.addOption(
