@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.team2813.Constants;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -34,6 +35,7 @@ public class ShooterIOSim implements ShooterIO {
     followerShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_MOTOR_ID, new CANBus("mech"));
     followerShooterMotor.getConfigurator().apply(ShooterConstants.FOLLOWER_SHOOTER_MOTOR_CONFIG);
     followerShooterSimState = followerShooterMotor.getSimState();
+    followerShooterSimState.Orientation = ChassisReference.Clockwise_Positive;
 
     shooterVelocityControl = new VelocityVoltage(RotationsPerSecond.of(0));
 
@@ -82,8 +84,8 @@ public class ShooterIOSim implements ShooterIO {
     mainShooterSimState.setRotorAcceleration(shooterSim.getAngularAcceleration());
     mainShooterSimState.setRotorVelocity(shooterSim.getAngularVelocity());
     // The follower roller motor is opposed with the main motor, so it gets negated values.
-    followerShooterSimState.setRotorAcceleration(shooterSim.getAngularAcceleration().unaryMinus());
-    followerShooterSimState.setRotorVelocity(shooterSim.getAngularVelocity().unaryMinus());
+    followerShooterSimState.setRotorAcceleration(shooterSim.getAngularAcceleration());
+    followerShooterSimState.setRotorVelocity(shooterSim.getAngularVelocity());
   }
 
   @Override
