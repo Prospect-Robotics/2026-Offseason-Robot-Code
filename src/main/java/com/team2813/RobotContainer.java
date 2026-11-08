@@ -201,7 +201,7 @@ public class RobotContainer {
 
     // Set up SysId routines
     autoChooser.addDefaultOption(
-        "Default auto",
+        "Do Nothing and Larp",
         Commands.runOnce(
             () ->
                 drive.setPose(
