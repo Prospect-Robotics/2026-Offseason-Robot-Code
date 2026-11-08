@@ -19,6 +19,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.team2813.commands.DriveCommands;
 import com.team2813.commands.ElevatorManualCommand;
 import com.team2813.generated.TunerConstants;
@@ -42,11 +43,13 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import java.util.Set;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -73,7 +76,11 @@ public class RobotContainer {
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
+  // TODO: Replace by preventing the motion profiling routine from completing when it reaches the
+  // position.
   static final double ELEVATOR_PLEASE_STAY = 0.24;
+
+  private static final String AUTO_VARIABLE_WAIT_TIME_NT = "Auto Variable Wait Time (sec)";
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -133,6 +140,8 @@ public class RobotContainer {
             .withMotors(shotblockerMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
             .build();
+
+    Preferences.initFloat(AUTO_VARIABLE_WAIT_TIME_NT, 2);
 
     switch (Constants.currentMode) {
       case REAL:
@@ -195,6 +204,7 @@ public class RobotContainer {
         kicker = new Kicker(new KickerIO() {});
         break;
     }
+    configureNamedCommands();
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -234,6 +244,15 @@ public class RobotContainer {
 
     // Configure the button bindings
     configureButtonBindings();
+  }
+
+  private void configureNamedCommands() {
+
+    NamedCommands.registerCommand(
+        "Variable_Wait_Command",
+        Commands.defer(
+            () -> Commands.waitSeconds(Preferences.getDouble(AUTO_VARIABLE_WAIT_TIME_NT, 2)),
+            Set.of(drive)));
   }
 
   /**
