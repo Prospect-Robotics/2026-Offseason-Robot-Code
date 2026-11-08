@@ -5,12 +5,12 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.DoubleSupplier;
 
-public class ElevatorManual extends Command {
+public class ElevatorManualCommand extends Command {
   DoubleSupplier joystickDoubleSupplier;
   Elevator elevatorToControl;
   Voltage maxVoltage;
 
-  public ElevatorManual(
+  public ElevatorManualCommand(
       DoubleSupplier joystickDoubleSupplier, Elevator elevatorToControl, Voltage maxVoltage) {
     this.joystickDoubleSupplier = joystickDoubleSupplier;
     this.elevatorToControl = elevatorToControl;

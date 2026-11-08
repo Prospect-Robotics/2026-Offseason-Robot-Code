@@ -20,7 +20,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.team2813.commands.DriveCommands;
-import com.team2813.commands.ElevatorManual;
+import com.team2813.commands.ElevatorManualCommand;
 import com.team2813.generated.TunerConstants;
 import com.team2813.subsystems.drive.Drive;
 import com.team2813.subsystems.drive.GyroIO;
@@ -59,10 +59,10 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Elevator elevator;
-  private ElevatorManual elevatorManual;
+  private ElevatorManualCommand elevatorManualCommand;
   private final Elevator shotblocker;
   private final Shooter shooter;
-  private ElevatorManual shotblockerManual;
+  private ElevatorManualCommand shotblockerManual;
   private final Kicker kicker;
 
   // Controller
@@ -288,12 +288,12 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    elevatorManual =
-        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
-    elevator.setDefaultCommand(elevatorManual);
+    elevatorManualCommand =
+        new ElevatorManualCommand(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
+    elevator.setDefaultCommand(elevatorManualCommand);
 
     shotblockerManual =
-        new ElevatorManual(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
+        new ElevatorManualCommand(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
     shotblocker.setDefaultCommand(shotblockerManual);
 
     // NOTE: Operator Controls End
