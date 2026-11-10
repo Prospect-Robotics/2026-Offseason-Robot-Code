@@ -207,7 +207,13 @@ public class Elevator extends SubsystemBase {
                         .withVelocity(calculatedPosRots.velocity));
               }
             })
-        .until(() -> motionProfile.isFinished(motionProfilingTimer.get()));
+        .until(() -> motionProfile.isFinished(motionProfilingTimer.get()))
+        .andThen(
+            () -> {
+              for (var motor : motors) {
+                motor.disable();
+              }
+            });
   }
 
   public void controlMotorsWithVoltage(Voltage targetVoltage) {

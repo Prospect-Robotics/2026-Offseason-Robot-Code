@@ -21,7 +21,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.team2813.commands.DriveCommands;
-import com.team2813.commands.ElevatorManual;
+import com.team2813.commands.ElevatorManualCommand;
 import com.team2813.generated.TunerConstants;
 import com.team2813.subsystems.drive.Drive;
 import com.team2813.subsystems.drive.GyroIO;
@@ -41,12 +41,15 @@ import com.team2813.util.elevator.Elevator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import java.util.Set;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -59,10 +62,10 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Elevator elevator;
-  private ElevatorManual elevatorManual;
+  private ElevatorManualCommand elevatorManualCommand;
   private final Elevator shotblocker;
   private final Shooter shooter;
-  private ElevatorManual shotblockerManual;
+  private ElevatorManualCommand shotblockerManual;
   private final Kicker kicker;
 
   // Controller
@@ -72,6 +75,12 @@ public class RobotContainer {
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
+
+  // TODO: Replace by preventing the motion profiling routine from completing when it reaches the
+  // position.
+  static final double ELEVATOR_PLEASE_STAY = 0.24;
+
+  private static final String AUTO_VARIABLE_WAIT_TIME_NT = "Auto Variable Wait Time (sec)";
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -91,7 +100,7 @@ public class RobotContainer {
                     .withKS(0.04)
                     .withKV(0.12)
                     .withKA(0.05)
-                    .withKG(0.18));
+                    .withKG(0.24)); // Was 0.18
 
     TalonFX topElevatorMotor = new TalonFX(18, new CANBus("mech"));
     topElevatorMotor.getConfigurator().apply(ELEVATOR_MOTOR_CONFIGURATION);
@@ -131,6 +140,8 @@ public class RobotContainer {
             .withMotors(shotblockerMotor)
             .withNetworkTable(NetworkTableInstance.getDefault().getTable("Subsystems"))
             .build();
+
+    Preferences.initFloat(AUTO_VARIABLE_WAIT_TIME_NT, 2);
 
     switch (Constants.currentMode) {
       case REAL:
@@ -193,14 +204,22 @@ public class RobotContainer {
         kicker = new Kicker(new KickerIO() {});
         break;
     }
-
-    // Configure the auto-commands to be used by pathplanner
-    namedCommandsBinding();
+    configureNamedCommands();
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
+    Command doNothingCommand =
+        Commands.runOnce(
+            () ->
+                drive.setPose(
+                    DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                            == DriverStation.Alliance.Red
+                        ? new Pose2d().rotateBy(Rotation2d.k180deg)
+                        : new Pose2d()));
+
     // Set up SysId routines
+    autoChooser.addDefaultOption("Do Nothing and Larp", doNothingCommand);
     autoChooser.addOption(
         "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
     autoChooser.addOption(
@@ -215,9 +234,25 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     autoChooser.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    autoChooser.addOption(
+        "Shoot Preloaded Fuel",
+        Commands.deadline(
+            Commands.waitSeconds(4),
+            doNothingCommand,
+            shooter.spoolShooterHubSpeedCommand(),
+            Commands.sequence(Commands.waitSeconds(1), kicker.shootCommand())));
 
     // Configure the button bindings
     configureButtonBindings();
+  }
+
+  private void configureNamedCommands() {
+
+    NamedCommands.registerCommand(
+        "Variable_Wait_Command",
+        Commands.defer(
+            () -> Commands.waitSeconds(Preferences.getDouble(AUTO_VARIABLE_WAIT_TIME_NT, 2)),
+            Set.of(drive)));
   }
 
   /**
@@ -232,8 +267,8 @@ public class RobotContainer {
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
-            () -> driverController.getLeftY(),
-            () -> driverController.getLeftX(),
+            () -> -driverController.getLeftY(),
+            () -> -driverController.getLeftX(),
             () -> -driverController.getRightX()));
 
     // Reset gyro to 0° when B button is pressed (Reorient)
@@ -253,8 +288,11 @@ public class RobotContainer {
             Commands.sequence(
                 elevator.moveToRotationMotionProfiled(
                     elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
-                shotblocker.moveToRotationMotionProfiled(
-                    shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14)))))
+                Commands.parallel(
+                    elevator.run(
+                        () -> elevator.controlMotorsWithVoltage(Volts.of(ELEVATOR_PLEASE_STAY))),
+                    shotblocker.moveToRotationMotionProfiled(
+                        shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))))))
         .onFalse(
             Commands.sequence(
                 shotblocker.moveToRotationMotionProfiled(Rotations.of(0)),
@@ -269,12 +307,12 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     operatorController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    elevatorManual =
-        new ElevatorManual(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
-    elevator.setDefaultCommand(elevatorManual);
+    elevatorManualCommand =
+        new ElevatorManualCommand(() -> -operatorController.getLeftY(), elevator, Volts.of(2.5));
+    elevator.setDefaultCommand(elevatorManualCommand);
 
     shotblockerManual =
-        new ElevatorManual(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
+        new ElevatorManualCommand(() -> -operatorController.getRightY(), shotblocker, Volts.of(3));
     shotblocker.setDefaultCommand(shotblockerManual);
 
     // NOTE: Operator Controls End
@@ -305,19 +343,6 @@ public class RobotContainer {
     devController.leftBumper().onTrue(shotblocker.moveToRotationMotionProfiled(Rotations.of(0)));
 
     // NOTE: Dev Controls End
-  }
-
-  private void namedCommandsBinding() {
-
-    // Command to automatically shoot the preloaded fuel.
-    NamedCommands.registerCommand(
-        "Shoot Preloaded Fuel",
-        Commands.race(
-            Commands.sequence(
-                shooter.spoolShooterHubSpeedCommand(),
-                Commands.waitSeconds(1),
-                kicker.shootCommand(),
-                Commands.waitSeconds(4))));
   }
 
   /**

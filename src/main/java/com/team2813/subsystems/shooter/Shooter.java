@@ -28,7 +28,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public Command spoolShooterHubSpeedCommand() {
-    return new StartEndCommand(
+    return Commands.startEnd(
         () -> io.setShooterMotorVelocity(ShooterConstants.getShooterHubShootVelocity()),
         this::stop,
         this);
