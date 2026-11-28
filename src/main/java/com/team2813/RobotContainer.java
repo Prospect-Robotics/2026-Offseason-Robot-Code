@@ -282,21 +282,9 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    driverController
-        .rightTrigger()
-        .onTrue(
-            Commands.sequence(
-                elevator.moveToRotationMotionProfiled(
-                    elevator.convertElevatorDistanceToMotorPosition(Inches.of(6.75))),
-                Commands.parallel(
-                    elevator.run(
-                        () -> elevator.controlMotorsWithVoltage(Volts.of(ELEVATOR_PLEASE_STAY))),
-                    shotblocker.moveToRotationMotionProfiled(
-                        shotblocker.convertElevatorDistanceToMotorPosition(Inches.of(14))))))
-        .onFalse(
-            Commands.sequence(
-                shotblocker.moveToRotationMotionProfiled(Rotations.of(0)),
-                elevator.moveToRotationMotionProfiled(Rotations.of(0))));
+    // TODO: Add commands to the trigger for the training
+    driverController.rightTrigger();
+
     // NOTE: Driver Controls End
 
     // NOTE: Operator Controls Start
